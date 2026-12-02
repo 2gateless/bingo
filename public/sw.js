@@ -1,5 +1,5 @@
 // 크롬 PWA 설치 및 기본 오프라인 셸 캐시용 Service Worker
-const CACHE_NAME = "game-sarangbang-v1";
+const CACHE_NAME = "game-sarangbang-v2";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
