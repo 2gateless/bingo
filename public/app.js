@@ -836,15 +836,15 @@
     }
   }
 
-  lbShowAllBtn.addEventListener("click", () => {
+  lbShowAllBtn?.addEventListener("click", () => {
     if (!appState) return;
     const tabName = activeLeaderboardTab === "overall" ? "종합" : (GAME_META[activeLeaderboardTab]?.name || "");
     allLbTitle.textContent = `LeaderBoard (${tabName})`;
     allLeaderboardContent.innerHTML = buildLeaderboardHtml(appState, null);
     openModalWithHistory(allLeaderboardModal);
   });
-  closeAllLbBtn.addEventListener("click", () => closeModalWithHistory(allLeaderboardModal));
-  allLeaderboardModal.addEventListener("click", (e) => { if (e.target === allLeaderboardModal) closeModalWithHistory(allLeaderboardModal); });
+  closeAllLbBtn?.addEventListener("click", () => closeModalWithHistory(allLeaderboardModal));
+  allLeaderboardModal?.addEventListener("click", (e) => { if (e.target === allLeaderboardModal) closeModalWithHistory(allLeaderboardModal); });
 
   // 친구 빙고판 모달
   function openFriendModal(nick) {
@@ -933,14 +933,14 @@
     }
   }
 
-  helloShowAllBtn.addEventListener("click", () => {
+  helloShowAllBtn?.addEventListener("click", () => {
     if (!appState) return;
     allGuestbookContent.innerHTML = buildGuestbookHtml(appState.guestbook, appState.presence, null);
     bindLikeButtons(allGuestbookContent);
     openModalWithHistory(allHelloModal);
   });
-  closeAllHelloBtn.addEventListener("click", () => closeModalWithHistory(allHelloModal));
-  allHelloModal.addEventListener("click", (e) => { if (e.target === allHelloModal) closeModalWithHistory(allHelloModal); });
+  closeAllHelloBtn?.addEventListener("click", () => closeModalWithHistory(allHelloModal));
+  allHelloModal?.addEventListener("click", (e) => { if (e.target === allHelloModal) closeModalWithHistory(allHelloModal); });
 
   // 로그인 & 기타 설정 버튼
   async function performLogin(nick) {
@@ -1001,6 +1001,16 @@
   });
 
   applySoundUi();
-  if (myNickname) nicknameInput.value = myNickname;
-  setTimeout(() => nicknameInput.focus(), 80);
+  if (myNickname) {
+    // 저장된 닉네임이 있으면 자동 입장해 기존 LeaderBoard·Hello 기록을 즉시 표시
+    nicknameInput.value = myNickname;
+    performLogin(myNickname);
+  } else {
+    // 첫 방문자라도 기존 LeaderBoard·Hello 내용을 미리 로드
+    fetch("/api/state")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((st) => { if (st) handleNewState(st); })
+      .catch(() => {});
+    setTimeout(() => nicknameInput.focus(), 80);
+  }
 })();
