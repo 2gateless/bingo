@@ -628,12 +628,28 @@ body {
   color: var(--primary);
 }
 
-/* 테트리스 (초미니멀) */
+/* 테트리스 (초미니멀 · 모바일 한 화면 최적화) */
+body.playing-tetris .site-header {
+  display: none;
+}
+
+body.playing-tetris .main-content {
+  padding-top: 8px;
+}
+
+body.playing-tetris .game-nav-bar {
+  margin-bottom: 6px;
+}
+
+body.playing-tetris #gameViewTetris {
+  padding: 10px 12px;
+}
+
 .tetris-wrap {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
 }
 
 .tetris-top-row {
@@ -654,8 +670,12 @@ body {
 
 #tetrisCanvas {
   display: block;
-  width: min(72vw, 270px);
-  height: auto;
+  width: auto;
+  height: min(calc(100vh - 250px), 486px);
+  height: min(calc(100dvh - 250px), 486px);
+  min-height: 260px;
+  max-width: min(72vw, 270px);
+  aspect-ratio: 10 / 18;
 }
 
 .tetris-pad {
@@ -667,9 +687,15 @@ body {
 }
 
 .tet-key {
-  min-height: 54px;
+  min-height: 52px;
   font-size: 1.25rem;
   padding: 0;
+}
+
+#tetSaveScoreBtn {
+  min-height: 40px;
+  padding: 6px 12px;
+  font-size: 0.9rem;
 }
 
 /* 빙고 (초미니멀) */
