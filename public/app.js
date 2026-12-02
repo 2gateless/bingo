@@ -460,9 +460,7 @@
 
     bingoChoiceCard.classList.toggle("locked-game-card", !bingoUnlocked);
     startBingoBtn.disabled = !bingoUnlocked;
-    startBingoBtn.innerHTML = bingoUnlocked
-      ? `<span class="arrow-label">시작</span>`
-      : `<span class="arrow-label">🔒${onlineCount}/${bingoMinOnline}</span>`;
+    startBingoBtn.textContent = bingoUnlocked ? "➜" : `🔒${onlineCount}/${bingoMinOnline}`;
   }
 
   // 빙고 렌더링

@@ -357,38 +357,40 @@ body {
   white-space: nowrap;
 }
 
-/* 작고 예쁜 화살표 안에 "시작" 버튼 */
+/* 간단한 화살표 시작 아이콘 버튼 */
 .arrow-start-btn {
   flex-shrink: 0;
-  width: 60px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   border: none;
-  padding: 0 11px 0 4px;
-  background: linear-gradient(135deg, #2b8a62 0%, #1d6446 100%);
+  padding: 0;
+  border-radius: 50%;
+  background: var(--primary);
   color: #ffffff;
   font-family: inherit;
-  font-size: 0.78rem;
-  font-weight: 800;
+  font-size: 1.05rem;
+  font-weight: 900;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 6px 0 0 6px;
-  clip-path: polygon(0% 10%, 72% 10%, 72% 0%, 100% 50%, 72% 100%, 72% 90%, 0% 90%);
-  filter: drop-shadow(0 2px 4px rgba(29, 100, 70, 0.28));
-  transition: transform 0.12s ease, filter 0.15s ease;
+  box-shadow: 0 2px 6px rgba(29, 100, 70, 0.24);
+  transition: transform 0.12s ease, background 0.15s ease;
 }
 
 .arrow-start-btn:hover:not(:disabled) {
+  background: var(--primary-hover);
   transform: translateX(2px);
-  filter: drop-shadow(0 3px 6px rgba(29, 100, 70, 0.38));
 }
 
 .arrow-start-btn:disabled {
+  width: auto;
+  padding: 0 9px;
+  border-radius: 999px;
   background: #8e9b93;
-  filter: none;
+  box-shadow: none;
   cursor: not-allowed;
-  font-size: 0.72rem;
+  font-size: 0.74rem;
 }
 
 .arrow-label {
