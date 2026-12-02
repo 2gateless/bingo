@@ -11,7 +11,7 @@
   const GAME_META = {
     sudoku: {
       icon: "🧩",
-      name: "스도쿠",
+      name: "SUDOKU",
       helpHtml: `
         <p>가로·세로·굵은 네모 구역에 숫자가 겹치지 않게 채우는 퍼즐입니다.</p>
         <ul>
@@ -23,7 +23,7 @@
     },
     crossword: {
       icon: "✏️",
-      name: "십자말풀이",
+      name: "CrossWord",
       helpHtml: `
         <p>가로·세로 열쇠를 보고 알맞은 우리말 단어를 채우는 퍼즐입니다.</p>
         <ul>
@@ -35,7 +35,7 @@
     },
     tetris: {
       icon: "🧱",
-      name: "테트리스",
+      name: "Tetris",
       helpHtml: `
         <p>내려오는 블록을 맞춰 가로 한 줄을 가득 채우면 줄이 지워집니다.</p>
         <ul>
@@ -47,7 +47,7 @@
     },
     bingo: {
       icon: "🎯",
-      name: "빙고",
+      name: "Bingo",
       helpHtml: `
         <p>매일 자정 열리는 추억 키워드로 친구들과 함께하는 3×3 빙고입니다.</p>
         <ul>
