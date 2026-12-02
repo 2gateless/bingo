@@ -98,7 +98,7 @@
   const activeGameHelpBtn = document.getElementById("activeGameHelpBtn");
 
   const bingoChoiceCard = document.getElementById("bingoChoiceCard");
-  const startBingoBtn = document.getElementById("startBingoBtn");
+  const bingoLockBadge = document.getElementById("bingoLockBadge");
 
   const gameViews = {
     sudoku: document.getElementById("gameViewSudoku"),
@@ -135,9 +135,19 @@
 
   // 점수판·방명록·모달 DOM
   const leaderboardContent = document.getElementById("leaderboardContent");
+  const lbShowAllBtn = document.getElementById("lbShowAllBtn");
+  const allLeaderboardModal = document.getElementById("allLeaderboardModal");
+  const allLbTitle = document.getElementById("allLbTitle");
+  const allLeaderboardContent = document.getElementById("allLeaderboardContent");
+  const closeAllLbBtn = document.getElementById("closeAllLbBtn");
+
   const guestbookForm = document.getElementById("guestbookForm");
   const guestbookInput = document.getElementById("guestbookInput");
   const guestbookList = document.getElementById("guestbookList");
+  const helloShowAllBtn = document.getElementById("helloShowAllBtn");
+  const allHelloModal = document.getElementById("allHelloModal");
+  const allGuestbookContent = document.getElementById("allGuestbookContent");
+  const closeAllHelloBtn = document.getElementById("closeAllHelloBtn");
   const toastBanner = document.getElementById("toastBanner");
 
   const helpModal = document.getElementById("helpModal");
@@ -379,14 +389,14 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  document.querySelectorAll(".start-game-btn").forEach((btn) => {
-    btn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      openGame(btn.dataset.game);
-    });
-  });
   document.querySelectorAll(".game-quad-cell").forEach((cell) => {
     cell.addEventListener("click", () => openGame(cell.dataset.game));
+    cell.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openGame(cell.dataset.game);
+      }
+    });
   });
   backToLobbyBtn.addEventListener("click", showLobby);
   brandHomeBtn.addEventListener("click", showLobby);
@@ -459,8 +469,10 @@
       .join("");
 
     bingoChoiceCard.classList.toggle("locked-game-card", !bingoUnlocked);
-    startBingoBtn.disabled = !bingoUnlocked;
-    startBingoBtn.textContent = bingoUnlocked ? "➜" : `🔒${onlineCount}/${bingoMinOnline}`;
+    if (bingoLockBadge) {
+      bingoLockBadge.classList.toggle("hidden", bingoUnlocked);
+      bingoLockBadge.textContent = `🔒 ${onlineCount}/${bingoMinOnline}`;
+    }
   }
 
   // 빙고 렌더링
@@ -684,15 +696,13 @@
     });
   });
 
-  function renderLeaderboards(state) {
+  function buildLeaderboardHtml(state, limit = null) {
     const lb = state.leaderboards || { overall: [], byGame: {} };
     if (activeLeaderboardTab === "overall") {
-      const rows = (lb.overall || []).filter((r) => r.combinedScore > 0 || r.totalPlays > 0);
-      if (!rows.length) {
-        leaderboardContent.innerHTML = `<div class="empty-state">첫 기록을 남겨 보세요</div>`;
-        return;
-      }
-      leaderboardContent.innerHTML = rows
+      const allRows = (lb.overall || []).filter((r) => r.combinedScore > 0 || r.totalPlays > 0);
+      if (!allRows.length) return `<div class="empty-state">첫 기록을 남겨 보세요</div>`;
+      const rows = limit ? allRows.slice(0, limit) : allRows;
+      return rows
         .map((r) => {
           const medal = r.rank === 1 ? "👑" : r.rank === 2 ? "🥈" : r.rank === 3 ? "🥉" : r.rank;
           return `
@@ -710,12 +720,10 @@
         })
         .join("");
     } else {
-      const rows = (lb.byGame && lb.byGame[activeLeaderboardTab]) || [];
-      if (!rows.length) {
-        leaderboardContent.innerHTML = `<div class="empty-state">기록 없음</div>`;
-        return;
-      }
-      leaderboardContent.innerHTML = rows
+      const allRows = (lb.byGame && lb.byGame[activeLeaderboardTab]) || [];
+      if (!allRows.length) return `<div class="empty-state">기록 없음</div>`;
+      const rows = limit ? allRows.slice(0, limit) : allRows;
+      return rows
         .map((r) => {
           const medal = r.rank === 1 ? "🥇" : r.rank === 2 ? "🥈" : r.rank === 3 ? "🥉" : r.rank;
           return `
@@ -734,6 +742,25 @@
         .join("");
     }
   }
+
+  function renderLeaderboards(state) {
+    // 첫 화면에는 최고점수자(1위) 1명만 표시
+    leaderboardContent.innerHTML = buildLeaderboardHtml(state, 1);
+    // 전체 모달이 열려 있으면 실시간 갱신
+    if (!allLeaderboardModal.classList.contains("hidden")) {
+      allLeaderboardContent.innerHTML = buildLeaderboardHtml(state, null);
+    }
+  }
+
+  lbShowAllBtn.addEventListener("click", () => {
+    if (!appState) return;
+    const tabName = activeLeaderboardTab === "overall" ? "종합" : (GAME_META[activeLeaderboardTab]?.name || "");
+    allLbTitle.textContent = `LeaderBoard (${tabName})`;
+    allLeaderboardContent.innerHTML = buildLeaderboardHtml(appState, null);
+    allLeaderboardModal.classList.remove("hidden");
+  });
+  closeAllLbBtn.addEventListener("click", () => allLeaderboardModal.classList.add("hidden"));
+  allLeaderboardModal.addEventListener("click", (e) => { if (e.target === allLeaderboardModal) allLeaderboardModal.classList.add("hidden"); });
 
   // 친구 빙고판 모달
   function openFriendModal(nick) {
@@ -772,14 +799,12 @@
     }
   });
 
-  function renderGuestbook(entries, presence) {
+  function buildGuestbookHtml(entries, presence, limit = null) {
     const on = new Set((presence && presence.onlineNicknames) || []);
-    const list = (entries || []).filter((m) => !m.isSystem);
-    if (!list.length) {
-      guestbookList.innerHTML = `<div class="empty-state">첫 인사를 남겨 보세요</div>`;
-      return;
-    }
-    guestbookList.innerHTML = list
+    const allList = (entries || []).filter((m) => !m.isSystem);
+    if (!allList.length) return `<div class="empty-state">첫 인사를 남겨 보세요</div>`;
+    const list = limit ? allList.slice(0, limit) : allList;
+    return list
       .map((m) => {
         const likes = Array.isArray(m.likes) ? m.likes : [];
         const liked = likes.includes(myNickname);
@@ -797,8 +822,10 @@
         `;
       })
       .join("");
+  }
 
-    guestbookList.querySelectorAll(".like-btn").forEach((b) => {
+  function bindLikeButtons(container) {
+    container.querySelectorAll(".like-btn").forEach((b) => {
       b.addEventListener("click", async () => {
         try {
           const res = await apiPost("/api/guestbook/like", { nickname: myNickname, messageId: b.dataset.id });
@@ -807,6 +834,25 @@
       });
     });
   }
+
+  function renderGuestbook(entries, presence) {
+    // 첫 화면에는 가장 최근 인사 1건만 표시
+    guestbookList.innerHTML = buildGuestbookHtml(entries, presence, 1);
+    bindLikeButtons(guestbookList);
+    if (!allHelloModal.classList.contains("hidden")) {
+      allGuestbookContent.innerHTML = buildGuestbookHtml(entries, presence, null);
+      bindLikeButtons(allGuestbookContent);
+    }
+  }
+
+  helloShowAllBtn.addEventListener("click", () => {
+    if (!appState) return;
+    allGuestbookContent.innerHTML = buildGuestbookHtml(appState.guestbook, appState.presence, null);
+    bindLikeButtons(allGuestbookContent);
+    allHelloModal.classList.remove("hidden");
+  });
+  closeAllHelloBtn.addEventListener("click", () => allHelloModal.classList.add("hidden"));
+  allHelloModal.addEventListener("click", (e) => { if (e.target === allHelloModal) allHelloModal.classList.add("hidden"); });
 
   // 로그인 & 기타 설정 버튼
   async function performLogin(nick) {

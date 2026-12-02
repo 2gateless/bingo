@@ -273,19 +273,23 @@ body {
 
 /* 메인 */
 .main-content {
-  padding-top: 18px;
-  padding-bottom: 44px;
+  padding-top: 12px;
+  padding-bottom: 24px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 12px;
 }
 
 .card {
   background: var(--surface);
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: var(--radius);
-  padding: 18px;
+  padding: 16px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+}
+
+.compact-card {
+  padding: 13px 15px;
 }
 
 /* [A] 하나의 박스 4등분 게임 선택판 */
@@ -300,13 +304,13 @@ body {
 
 .game-quad-cell {
   position: relative;
-  padding: 24px 10px 18px;
+  padding: 18px 10px 15px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   background: var(--surface);
-  transition: background 0.14s ease;
+  transition: background 0.14s ease, transform 0.1s ease;
 }
 
 .game-quad-cell:nth-child(odd) {
@@ -321,18 +325,13 @@ body {
   background: #e4f2e2;
 }
 
+.game-quad-cell:not(.locked-game-card):active {
+  background: #d8ecd6;
+}
+
 .game-quad-cell.locked-game-card {
   background: #e3ebe2;
   cursor: not-allowed;
-}
-
-.quad-main {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  padding: 0 2px;
 }
 
 .quad-identity {
@@ -340,61 +339,30 @@ body {
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  min-width: 64px;
 }
 
 .choice-icon {
-  font-size: 2.05rem;
+  font-size: 2.15rem;
   line-height: 1;
 }
 
 .choice-title {
   margin: 0;
-  font-size: 1rem;
+  font-size: 1.02rem;
   font-weight: 900;
   text-align: center;
   color: var(--ink);
   white-space: nowrap;
 }
 
-/* 간단한 화살표 시작 아이콘 버튼 */
-.arrow-start-btn {
-  flex-shrink: 0;
-  width: 36px;
-  height: 36px;
-  border: none;
-  padding: 0;
-  border-radius: 50%;
-  background: var(--primary);
-  color: #ffffff;
-  font-family: inherit;
-  font-size: 1.05rem;
-  font-weight: 900;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 2px 6px rgba(29, 100, 70, 0.24);
-  transition: transform 0.12s ease, background 0.15s ease;
-}
-
-.arrow-start-btn:hover:not(:disabled) {
-  background: var(--primary-hover);
-  transform: translateX(2px);
-}
-
-.arrow-start-btn:disabled {
-  width: auto;
-  padding: 0 9px;
+.bingo-lock-badge {
+  margin-top: 2px;
+  padding: 1px 8px;
   border-radius: 999px;
   background: #8e9b93;
-  box-shadow: none;
-  cursor: not-allowed;
-  font-size: 0.74rem;
-}
-
-.arrow-label {
-  white-space: nowrap;
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 800;
 }
 
 /* 물음표 설명 아이콘 버튼 */
@@ -861,14 +829,48 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 12px;
+  gap: 8px;
+  margin-bottom: 10px;
 }
 
 .section-head-minimal h2 {
   margin: 0;
-  font-size: 1.12rem;
+  font-size: 1.08rem;
   font-weight: 900;
+}
+
+.head-right-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.view-all-btn {
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--primary);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.view-all-btn:hover {
+  background: var(--primary-soft);
+}
+
+.modal-scroll-card {
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-scroll-body {
+  overflow-y: auto;
+  padding-right: 2px;
 }
 
 .lb-tabs {

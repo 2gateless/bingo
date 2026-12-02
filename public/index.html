@@ -73,61 +73,43 @@
 
   <!-- 메인 콘텐츠 -->
   <main class="container main-content">
-    <!-- [A] 게임 선택 화면 (하나의 박스 4등분: 스도쿠·십자말풀이·테트리스·빙고) -->
+    <!-- [A] 게임 선택 화면 (하나의 박스 4등분: 클릭 시 바로 시작) -->
     <section id="lobbySection" class="lobby-section" aria-label="게임 선택">
       <div class="game-quad-box">
         <!-- SUDOKU -->
         <div class="game-choice-card game-quad-cell" data-game="sudoku" role="button" tabindex="0">
           <button type="button" class="help-q-btn" data-help="sudoku" title="게임 설명" aria-label="SUDOKU 설명">?</button>
-          <div class="quad-main">
-            <div class="quad-identity">
-              <span class="choice-icon" aria-hidden="true">🧩</span>
-              <h2 class="choice-title">SUDOKU</h2>
-            </div>
-            <button type="button" class="arrow-start-btn start-game-btn" data-game="sudoku" aria-label="SUDOKU 시작">➜</button>
+          <div class="quad-identity">
+            <span class="choice-icon" aria-hidden="true">🧩</span>
+            <h2 class="choice-title">SUDOKU</h2>
           </div>
         </div>
 
         <!-- CrossWord -->
         <div class="game-choice-card game-quad-cell" data-game="crossword" role="button" tabindex="0">
           <button type="button" class="help-q-btn" data-help="crossword" title="게임 설명" aria-label="CrossWord 설명">?</button>
-          <div class="quad-main">
-            <div class="quad-identity">
-              <span class="choice-icon" aria-hidden="true">✏️</span>
-              <h2 class="choice-title">CrossWord</h2>
-            </div>
-            <button type="button" class="arrow-start-btn start-game-btn" data-game="crossword" aria-label="CrossWord 시작">➜</button>
+          <div class="quad-identity">
+            <span class="choice-icon" aria-hidden="true">✏️</span>
+            <h2 class="choice-title">CrossWord</h2>
           </div>
         </div>
 
         <!-- Tetris -->
         <div class="game-choice-card game-quad-cell" data-game="tetris" role="button" tabindex="0">
           <button type="button" class="help-q-btn" data-help="tetris" title="게임 설명" aria-label="Tetris 설명">?</button>
-          <div class="quad-main">
-            <div class="quad-identity">
-              <span class="choice-icon" aria-hidden="true">🧱</span>
-              <h2 class="choice-title">Tetris</h2>
-            </div>
-            <button type="button" class="arrow-start-btn start-game-btn" data-game="tetris" aria-label="Tetris 시작">➜</button>
+          <div class="quad-identity">
+            <span class="choice-icon" aria-hidden="true">🧱</span>
+            <h2 class="choice-title">Tetris</h2>
           </div>
         </div>
 
         <!-- Bingo (3명 이상 동시 접속 시 열림) -->
         <div id="bingoChoiceCard" class="game-choice-card game-quad-cell locked-game-card" data-game="bingo" role="button" tabindex="0">
           <button type="button" class="help-q-btn" data-help="bingo" title="게임 설명" aria-label="Bingo 설명">?</button>
-          <div class="quad-main">
-            <div class="quad-identity">
-              <span class="choice-icon" aria-hidden="true">🎯</span>
-              <h2 class="choice-title">Bingo</h2>
-            </div>
-            <button
-              id="startBingoBtn"
-              type="button"
-              class="arrow-start-btn start-game-btn"
-              data-game="bingo"
-              aria-label="Bingo 시작"
-              disabled
-            >🔒0/3</button>
+          <div class="quad-identity">
+            <span class="choice-icon" aria-hidden="true">🎯</span>
+            <h2 class="choice-title">Bingo</h2>
+            <span id="bingoLockBadge" class="bingo-lock-badge">🔒 0/3</span>
           </div>
         </div>
       </div>
@@ -209,25 +191,29 @@
       </div>
     </section>
 
-    <!-- [C] LeaderBoard -->
-    <section id="scoreboardSection" class="card minimal-section" aria-label="LeaderBoard">
+    <!-- [C] LeaderBoard (첫 화면: 최고점수 1위만, '전체' 클릭 시 전체 순위) -->
+    <section id="scoreboardSection" class="card minimal-section compact-card" aria-label="LeaderBoard">
       <div class="section-head-minimal">
         <h2>LeaderBoard</h2>
-        <div class="lb-tabs" role="tablist">
-          <button type="button" class="lb-tab active" data-tab="overall" title="전체">전체</button>
-          <button type="button" class="lb-tab" data-tab="sudoku" title="SUDOKU">🧩</button>
-          <button type="button" class="lb-tab" data-tab="crossword" title="CrossWord">✏️</button>
-          <button type="button" class="lb-tab" data-tab="tetris" title="Tetris">🧱</button>
-          <button type="button" class="lb-tab" data-tab="bingo" title="Bingo">🎯</button>
+        <div class="head-right-group">
+          <div class="lb-tabs" role="tablist">
+            <button type="button" class="lb-tab active" data-tab="overall" title="종합">🏆</button>
+            <button type="button" class="lb-tab" data-tab="sudoku" title="SUDOKU">🧩</button>
+            <button type="button" class="lb-tab" data-tab="crossword" title="CrossWord">✏️</button>
+            <button type="button" class="lb-tab" data-tab="tetris" title="Tetris">🧱</button>
+            <button type="button" class="lb-tab" data-tab="bingo" title="Bingo">🎯</button>
+          </div>
+          <button id="lbShowAllBtn" type="button" class="view-all-btn">전체</button>
         </div>
       </div>
       <div id="leaderboardContent" class="rank-list"></div>
     </section>
 
-    <!-- [D] Hello -->
-    <section class="card minimal-section" aria-label="Hello">
+    <!-- [D] Hello (첫 화면: 최근 인사 1건만, 우측 '전체' 클릭 시 전체 인사) -->
+    <section class="card minimal-section compact-card" aria-label="Hello">
       <div class="section-head-minimal">
         <h2>Hello</h2>
+        <button id="helloShowAllBtn" type="button" class="view-all-btn">전체</button>
       </div>
 
       <form id="guestbookForm" class="inline-form">
@@ -238,6 +224,28 @@
       <div id="guestbookList" class="guestbook-list" aria-live="polite"></div>
     </section>
   </main>
+
+  <!-- LeaderBoard 전체 보기 모달 -->
+  <div id="allLeaderboardModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="allLbTitle">
+    <div class="modal-card modal-scroll-card">
+      <div class="modal-header">
+        <h3 id="allLbTitle">LeaderBoard 전체</h3>
+        <button id="closeAllLbBtn" type="button" class="icon-btn" aria-label="닫기">✕</button>
+      </div>
+      <div id="allLeaderboardContent" class="rank-list modal-scroll-body"></div>
+    </div>
+  </div>
+
+  <!-- Hello 전체 보기 모달 -->
+  <div id="allHelloModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="allHelloTitle">
+    <div class="modal-card modal-scroll-card">
+      <div class="modal-header">
+        <h3 id="allHelloTitle">Hello 전체</h3>
+        <button id="closeAllHelloBtn" type="button" class="icon-btn" aria-label="닫기">✕</button>
+      </div>
+      <div id="allGuestbookContent" class="guestbook-list modal-scroll-body"></div>
+    </div>
+  </div>
 
   <!-- 게임 설명 모달 -->
   <div id="helpModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">

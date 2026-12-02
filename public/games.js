@@ -635,7 +635,8 @@ window.SoloGames = (() => {
   function scheduleTetrisTick() {
     stopTetrisLoop();
     if (!tetris.running || tetris.paused || tetris.gameOver) return;
-    const interval = Math.max(260, 880 - (tetris.level - 1) * 75);
+    // 난이도 소폭 완화: 1단계 960ms부터 서서히 가속 (최소 320ms)
+    const interval = Math.max(320, 960 - (tetris.level - 1) * 60);
     tetris.loopId = setInterval(() => stepTetrisDown(false), interval);
   }
 
@@ -722,7 +723,7 @@ window.SoloGames = (() => {
     if (cleared > 0) {
       tetris.score += ([0, 150, 350, 600, 1000][cleared] || cleared * 250) * tetris.level;
       tetris.lines += cleared;
-      const lv = Math.floor(tetris.lines / 5) + 1;
+      const lv = Math.floor(tetris.lines / 6) + 1;
       if (lv !== tetris.level) { tetris.level = lv; scheduleTetrisTick(); }
       callbacks.playChime(cleared >= 2 ? "bingo" : "match");
     }
