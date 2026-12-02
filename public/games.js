@@ -280,6 +280,7 @@ window.SoloGames = (() => {
         syl.add(w.answer[i]);
       }
     });
+    (pz.distractors || []).forEach((ch) => syl.add(ch));
     cwState.gridMap = grid;
     cwState.syllablePool = Array.from(syl).sort((a, b) => a.localeCompare(b, "ko"));
     renderCrossword();
