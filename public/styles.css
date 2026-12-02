@@ -486,7 +486,8 @@ body {
   align-items: center;
   gap: 6px;
   font-size: 1.18rem;
-  color: #ffffff;
+  font-weight: 900;
+  color: var(--ink);
 }
 
 .minimal-game-card {
@@ -648,35 +649,35 @@ body.playing-crossword #gameViewCrossword {
 .cw-clue-bar {
   background: var(--surface-soft);
   border-radius: var(--radius-sm);
-  padding: 6px 9px;
+  padding: 8px 10px;
   margin-bottom: 6px;
 }
 
 .cw-clue-tag {
   display: inline-block;
-  padding: 1px 5px;
+  padding: 1px 6px;
   margin-right: 4px;
   border-radius: 4px;
   background: var(--ink);
   color: #ffffff;
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   font-weight: 800;
   vertical-align: 1px;
 }
 
 .cw-clue-text {
   margin: 0;
-  font-size: 0.82rem;
+  font-size: 0.94rem;
   font-weight: 700;
-  line-height: 1.32;
+  line-height: 1.38;
 }
 
 .cw-board {
   display: grid;
   gap: 2px;
-  width: min(100%, 340px, calc(100vh - 335px));
-  width: min(100%, 340px, calc(100dvh - 335px));
-  min-width: 210px;
+  width: min(100%, 305px, calc(100vh - 365px));
+  width: min(100%, 305px, calc(100dvh - 365px));
+  min-width: 196px;
   margin: 0 auto 6px;
   background: #d1cfc6;
   padding: 3px;
