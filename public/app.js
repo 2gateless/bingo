@@ -283,7 +283,7 @@
     helpModal.classList.remove("hidden");
   }
 
-  document.querySelectorAll(".help-link-btn[data-help]").forEach((btn) => {
+  document.querySelectorAll(".help-q-btn[data-help]").forEach((btn) => {
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
       openHelpModal(btn.dataset.help);
@@ -380,7 +380,13 @@
   }
 
   document.querySelectorAll(".start-game-btn").forEach((btn) => {
-    btn.addEventListener("click", () => openGame(btn.dataset.game));
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openGame(btn.dataset.game);
+    });
+  });
+  document.querySelectorAll(".game-quad-cell").forEach((cell) => {
+    cell.addEventListener("click", () => openGame(cell.dataset.game));
   });
   backToLobbyBtn.addEventListener("click", showLobby);
   brandHomeBtn.addEventListener("click", showLobby);
@@ -455,8 +461,8 @@
     bingoChoiceCard.classList.toggle("locked-game-card", !bingoUnlocked);
     startBingoBtn.disabled = !bingoUnlocked;
     startBingoBtn.innerHTML = bingoUnlocked
-      ? `<span class="play-ico" aria-hidden="true">▶</span> 시작`
-      : `🔒 ${onlineCount}/${bingoMinOnline}명`;
+      ? `<span class="arrow-label">시작</span>`
+      : `<span class="arrow-label">🔒${onlineCount}/${bingoMinOnline}</span>`;
   }
 
   // 빙고 렌더링

@@ -73,62 +73,71 @@
 
   <!-- 메인 콘텐츠 -->
   <main class="container main-content">
-    <!-- [A] 게임 선택 화면 (번호 없이 아이콘 + 게임명 + (게임 설명) + ▶ 시작) -->
+    <!-- [A] 게임 선택 화면 (하나의 박스 4등분: 스도쿠·십자말풀이·테트리스·빙고) -->
     <section id="lobbySection" class="lobby-section" aria-label="게임 선택">
-      <div class="game-selector-grid">
+      <div class="game-quad-box">
         <!-- 스도쿠 -->
-        <article class="game-choice-card" data-game="sudoku">
-          <div class="card-head-row">
-            <span class="choice-icon" aria-hidden="true">🧩</span>
-            <button type="button" class="help-link-btn" data-help="sudoku">(게임 설명)</button>
+        <div class="game-choice-card game-quad-cell" data-game="sudoku" role="button" tabindex="0">
+          <button type="button" class="help-q-btn" data-help="sudoku" title="게임 설명" aria-label="스도쿠 설명">?</button>
+          <div class="quad-main">
+            <div class="quad-identity">
+              <span class="choice-icon" aria-hidden="true">🧩</span>
+              <h2 class="choice-title">스도쿠</h2>
+            </div>
+            <button type="button" class="arrow-start-btn start-game-btn" data-game="sudoku" aria-label="스도쿠 시작">
+              <span class="arrow-label">시작</span>
+            </button>
           </div>
-          <h2 class="choice-title">스도쿠</h2>
-          <button type="button" class="btn btn-primary full-width start-game-btn" data-game="sudoku">
-            <span class="play-ico" aria-hidden="true">▶</span> 시작
-          </button>
-        </article>
+        </div>
 
         <!-- 십자말풀이 -->
-        <article class="game-choice-card" data-game="crossword">
-          <div class="card-head-row">
-            <span class="choice-icon" aria-hidden="true">✏️</span>
-            <button type="button" class="help-link-btn" data-help="crossword">(게임 설명)</button>
+        <div class="game-choice-card game-quad-cell" data-game="crossword" role="button" tabindex="0">
+          <button type="button" class="help-q-btn" data-help="crossword" title="게임 설명" aria-label="십자말풀이 설명">?</button>
+          <div class="quad-main">
+            <div class="quad-identity">
+              <span class="choice-icon" aria-hidden="true">✏️</span>
+              <h2 class="choice-title">십자말풀이</h2>
+            </div>
+            <button type="button" class="arrow-start-btn start-game-btn" data-game="crossword" aria-label="십자말풀이 시작">
+              <span class="arrow-label">시작</span>
+            </button>
           </div>
-          <h2 class="choice-title">십자말풀이</h2>
-          <button type="button" class="btn btn-primary full-width start-game-btn" data-game="crossword">
-            <span class="play-ico" aria-hidden="true">▶</span> 시작
-          </button>
-        </article>
+        </div>
 
         <!-- 테트리스 -->
-        <article class="game-choice-card" data-game="tetris">
-          <div class="card-head-row">
-            <span class="choice-icon" aria-hidden="true">🧱</span>
-            <button type="button" class="help-link-btn" data-help="tetris">(게임 설명)</button>
+        <div class="game-choice-card game-quad-cell" data-game="tetris" role="button" tabindex="0">
+          <button type="button" class="help-q-btn" data-help="tetris" title="게임 설명" aria-label="테트리스 설명">?</button>
+          <div class="quad-main">
+            <div class="quad-identity">
+              <span class="choice-icon" aria-hidden="true">🧱</span>
+              <h2 class="choice-title">테트리스</h2>
+            </div>
+            <button type="button" class="arrow-start-btn start-game-btn" data-game="tetris" aria-label="테트리스 시작">
+              <span class="arrow-label">시작</span>
+            </button>
           </div>
-          <h2 class="choice-title">테트리스</h2>
-          <button type="button" class="btn btn-primary full-width start-game-btn" data-game="tetris">
-            <span class="play-ico" aria-hidden="true">▶</span> 시작
-          </button>
-        </article>
+        </div>
 
         <!-- 빙고 (3명 이상 동시 접속 시 열림) -->
-        <article id="bingoChoiceCard" class="game-choice-card locked-game-card" data-game="bingo">
-          <div class="card-head-row">
-            <span class="choice-icon" aria-hidden="true">🎯</span>
-            <button type="button" class="help-link-btn" data-help="bingo">(게임 설명)</button>
+        <div id="bingoChoiceCard" class="game-choice-card game-quad-cell locked-game-card" data-game="bingo" role="button" tabindex="0">
+          <button type="button" class="help-q-btn" data-help="bingo" title="게임 설명" aria-label="빙고 설명">?</button>
+          <div class="quad-main">
+            <div class="quad-identity">
+              <span class="choice-icon" aria-hidden="true">🎯</span>
+              <h2 class="choice-title">빙고</h2>
+            </div>
+            <button
+              id="startBingoBtn"
+              type="button"
+              class="arrow-start-btn start-game-btn"
+              data-game="bingo"
+              aria-label="빙고 시작"
+              disabled
+            >
+              <span class="arrow-label">🔒0/3</span>
+            </button>
           </div>
-          <h2 class="choice-title">빙고</h2>
-          <button
-            id="startBingoBtn"
-            type="button"
-            class="btn btn-primary full-width start-game-btn"
-            data-game="bingo"
-            disabled
-          >
-            🔒 0/3명
-          </button>
-        </article>
+        </div>
       </div>
     </section>
 
@@ -140,7 +149,7 @@
           <span id="activeGameIcon">🧩</span>
           <strong id="activeGameName">스도쿠</strong>
         </div>
-        <button id="activeGameHelpBtn" type="button" class="help-link-btn">(게임 설명)</button>
+        <button id="activeGameHelpBtn" type="button" class="help-q-btn inline-q-btn" title="게임 설명" aria-label="게임 설명">?</button>
       </div>
 
       <!-- 1. 스도쿠 -->
@@ -208,10 +217,10 @@
       </div>
     </section>
 
-    <!-- [C] 최고점수 보드판 (초미니멀) -->
-    <section id="scoreboardSection" class="card minimal-section" aria-label="최고점수">
+    <!-- [C] LeaderBoard -->
+    <section id="scoreboardSection" class="card minimal-section" aria-label="LeaderBoard">
       <div class="section-head-minimal">
-        <h2>🏆 최고점수</h2>
+        <h2>🏆 LeaderBoard</h2>
         <div class="lb-tabs" role="tablist">
           <button type="button" class="lb-tab active" data-tab="overall" title="종합">전체</button>
           <button type="button" class="lb-tab" data-tab="sudoku" title="스도쿠">🧩</button>
@@ -223,10 +232,10 @@
       <div id="leaderboardContent" class="rank-list"></div>
     </section>
 
-    <!-- [D] 인사 방명록 (초미니멀) -->
-    <section class="card minimal-section" aria-label="인사">
+    <!-- [D] Hello -->
+    <section class="card minimal-section" aria-label="Hello">
       <div class="section-head-minimal">
-        <h2>💬 인사</h2>
+        <h2>💬 Hello</h2>
       </div>
 
       <div class="chip-wrap greeting-chips-row">

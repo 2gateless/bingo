@@ -31,7 +31,12 @@ html {
 body {
   margin: 0;
   font-family: "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
-  background: var(--bg);
+  background-color: #252b28;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.075) 1.3px, transparent 1.3px),
+    radial-gradient(rgba(255, 255, 255, 0.045) 1.3px, transparent 1.3px);
+  background-size: 24px 24px;
+  background-position: 0 0, 12px 12px;
   color: var(--ink);
   line-height: 1.45;
   word-break: keep-all;
@@ -163,13 +168,14 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  height: 62px;
+  min-height: 78px;
+  padding: 10px 0;
 }
 
 .brand-btn {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   background: none;
   border: none;
   padding: 0;
@@ -179,16 +185,16 @@ body {
 }
 
 .brand-logo {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
   object-fit: cover;
 }
 
 .site-title {
-  font-size: 1.24rem;
+  font-size: 1.62rem;
   font-weight: 900;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
 }
 
 .header-actions {
@@ -274,76 +280,147 @@ body {
 
 .card {
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: var(--radius);
   padding: 18px;
-  box-shadow: var(--shadow);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
 }
 
-/* [A] 미니멀 게임 선택 카드 (2x2 그리드, 번호 없음) */
-.game-selector-grid {
+/* [A] 하나의 박스 4등분 게임 선택판 */
+.game-quad-box {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
 }
 
-.game-choice-card {
+.game-quad-cell {
+  position: relative;
+  padding: 26px 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 18px 16px 16px;
-  box-shadow: var(--shadow);
+  transition: background 0.14s ease;
+}
+
+.game-quad-cell:nth-child(odd) {
+  border-right: 1px solid var(--border);
+}
+
+.game-quad-cell:nth-child(-n + 2) {
+  border-bottom: 1px solid var(--border);
+}
+
+.game-quad-cell:not(.locked-game-card):hover {
+  background: #f7faf8;
+}
+
+.game-quad-cell.locked-game-card {
+  background: #f1f0ea;
+  cursor: not-allowed;
+}
+
+.quad-main {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 4px;
+}
+
+.quad-identity {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  transition: transform 0.12s ease, border-color 0.15s ease;
-}
-
-.game-choice-card:not(.locked-game-card):hover {
-  border-color: var(--primary);
-  transform: translateY(-2px);
-}
-
-.game-choice-card.locked-game-card {
-  background: #f3f2ec;
-}
-
-.card-head-row {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 6px;
+  align-items: center;
+  gap: 5px;
+  min-width: 72px;
 }
 
 .choice-icon {
-  font-size: 2.3rem;
+  font-size: 2.25rem;
   line-height: 1;
-}
-
-.help-link-btn {
-  background: none;
-  border: none;
-  padding: 4px 6px;
-  font-family: inherit;
-  font-size: 0.84rem;
-  font-weight: 700;
-  color: var(--ink-sub);
-  cursor: pointer;
-  border-radius: 8px;
-}
-.help-link-btn:hover {
-  background: var(--surface-soft);
-  color: var(--primary);
 }
 
 .choice-title {
   margin: 0;
-  font-size: 1.24rem;
+  font-size: 1.08rem;
   font-weight: 900;
+  text-align: center;
+  color: var(--ink);
 }
 
-.play-ico {
-  font-size: 0.85rem;
+/* 화살표 안에 "시작" 버튼 */
+.arrow-start-btn {
+  flex-shrink: 0;
+  width: 78px;
+  height: 46px;
+  border: none;
+  padding: 0 16px 0 6px;
+  background: var(--primary);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 900;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  clip-path: polygon(0% 14%, 66% 14%, 66% 0%, 100% 50%, 66% 100%, 66% 86%, 0% 86%);
+  transition: transform 0.1s ease, background 0.15s ease;
+}
+
+.arrow-start-btn:hover:not(:disabled) {
+  background: var(--primary-hover);
+  transform: translateX(2px);
+}
+
+.arrow-start-btn:disabled {
+  background: #9ca3af;
+  cursor: not-allowed;
+  font-size: 0.78rem;
+}
+
+.arrow-label {
+  white-space: nowrap;
+}
+
+/* 물음표 설명 아이콘 버튼 */
+.help-q-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1.5px solid #d4d3cb;
+  background: #f8f8f5;
+  color: #555b57;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 900;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  line-height: 1;
+}
+.help-q-btn:hover {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.inline-q-btn {
+  position: static;
+  width: 34px;
+  height: 34px;
+  font-size: 0.95rem;
 }
 
 /* [B] 게임 실행 화면 상단 바 */
@@ -359,7 +436,8 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 1.15rem;
+  font-size: 1.18rem;
+  color: #ffffff;
 }
 
 .minimal-game-card {
