@@ -2,415 +2,313 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>오랜 벗 7인의 두뇌·추억 게임 사랑방</title>
-  <meta name="theme-color" content="#1f5c43" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="게임 사랑방" />
+  <title>게임 사랑방</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- 1. 시작 시 닉네임 입력 모달 -->
-  <div id="loginOverlay" class="login-overlay" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
-    <div class="login-card">
-      <div class="login-badge">🍵 일곱 벗들의 온라인 게임 사랑방</div>
-      <h1 id="loginTitle" class="login-title">오랜 벗 게임 마당</h1>
-      <p class="login-desc">
-        시간 날 때마다 편하게 들러 게임을 즐기고 점수를 남겨 보세요!<br />
-        <strong>스도쿠 · 십자말풀이 · 테트리스</strong>는 혼자서도 언제든 즐길 수 있고,<br />
-        <strong>3명 이상 동시 접속</strong>하면 <strong>추억 빙고</strong>도 열립니다.
-      </p>
+  <!-- 닉네임 입장 모달 -->
+  <div id="loginOverlay" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <div class="modal-card login-card">
+      <img src="icons/icon-192.png" alt="게임 사랑방" class="login-logo" />
+      <h1 id="loginTitle" class="login-title">게임 사랑방</h1>
       <form id="loginForm" class="login-form">
-        <label for="nicknameInput" class="login-label">입장하실 성함(닉네임)을 적어 주세요</label>
         <input
           id="nicknameInput"
           type="text"
           maxlength="10"
-          placeholder="예: 김철수, 박영수, 청산..."
+          placeholder="닉네임 입력"
           autocomplete="off"
           required
         />
-        <button type="submit" class="btn btn-primary btn-xl">사랑방 입장하기 →</button>
+        <button type="submit" class="btn btn-primary btn-lg full-width">입장</button>
       </form>
-      <div id="recentNickHint" class="recent-nick-hint hidden"></div>
     </div>
   </div>
 
-  <!-- 2. 상단 헤더 & 실시간 온라인 접속자 바 -->
+  <!-- 미니멀 상단 헤더 -->
   <header class="site-header">
     <div class="container header-inner">
-      <div class="brand-area">
-        <span class="brand-icon" aria-hidden="true">🏆</span>
-        <div>
-          <h1 class="site-title">오랜 벗 7인의 게임 사랑방</h1>
-          <p class="site-subtitle">각자 시간 날 때 점수 경쟁도 하고, 따뜻한 안부도 나누는 공간</p>
-        </div>
-      </div>
+      <button id="brandHomeBtn" type="button" class="brand-btn" aria-label="게임 사랑방 홈">
+        <img src="icons/icon-192.png" alt="게임 사랑방" class="brand-logo" />
+        <span class="site-title">게임 사랑방</span>
+      </button>
 
-      <div class="header-controls">
-        <button id="backToLobbyTopBtn" type="button" class="btn btn-secondary btn-sm hidden">
-          🏠 게임 선택 화면으로
+      <div class="header-actions">
+        <button id="installAppBtn" type="button" class="icon-pill-btn install-btn hidden" title="휴대폰에 앱 설치">
+          📲 <span>설치</span>
         </button>
-        <button id="fontToggleBtn" type="button" class="btn btn-outline btn-sm">
-          🔍 글자 아주 크게
+        <button id="soundToggleBtn" type="button" class="icon-btn" title="소리 켜기/끄기" aria-label="소리 전환">
+          🔊
         </button>
-        <button id="soundToggleBtn" type="button" class="btn btn-outline btn-sm">
-          🔊 소리 켜짐
+        <button id="changeNickBtn" type="button" class="icon-pill-btn" title="닉네임 변경">
+          👤 <span id="currentUserLabel"></span>
         </button>
-        <button id="changeNickBtn" type="button" class="btn btn-outline btn-sm">
-          👤 <span id="currentUserLabel">닉네임</span> (변경)
+        <button id="settingsBtn" type="button" class="icon-btn" title="Firebase 및 설정" aria-label="설정">
+          ⚙️
         </button>
       </div>
     </div>
 
-    <!-- 실시간 온라인 접속자 현황 바 -->
-    <div class="presence-bar">
+    <!-- 온라인 접속자 한 줄 표시 -->
+    <div class="presence-strip">
       <div class="container presence-inner">
-        <div class="presence-title">
-          <span class="pulse-dot" aria-hidden="true"></span>
-          <span>현재 온라인 접속 (<strong id="onlineCountText">0</strong>명)</span>
-        </div>
+        <span class="online-count-badge" title="현재 온라인 접속자">
+          <span class="pulse-dot"></span>
+          <strong id="onlineCountText">0</strong>
+        </span>
         <div id="onlineUsersList" class="presence-badges" aria-live="polite"></div>
-        <div id="bingoGatePill" class="participation-pill">
-          🔒 빙고 개방 조건: 3명 이상 동시 접속
-        </div>
       </div>
     </div>
   </header>
 
-  <!-- 토스트 알림 -->
+  <!-- 토스트 -->
   <div id="toastBanner" class="toast-banner hidden" role="status" aria-live="polite"></div>
 
-  <!-- 3. 메인 컨테이너 -->
+  <!-- 메인 콘텐츠 -->
   <main class="container main-content">
-    <!-- [A] 시작 화면: 4종 게임 선택 마당 (정확한 순서: 스도쿠 -> 십자말풀이 -> 테트리스 -> 빙고) -->
-    <section id="lobbySection" class="card lobby-section" aria-labelledby="lobbyHeading">
-      <div class="lobby-header">
-        <div>
-          <span class="lobby-eyebrow">원하시는 게임을 골라 시작하세요</span>
-          <h2 id="lobbyHeading" class="section-title">🎮 오늘의 게임 선택</h2>
-        </div>
-        <p class="lobby-sub">
-          게임이 끝나면 점수가 아래 <strong>최고점수 보드판</strong>에 기록되어 일곱 친구들과 순위를 겨룹니다!
-        </p>
-      </div>
-
-      <!-- 1. 스도쿠 / 2. 십자말풀이 / 3. 테트리스 / 4. 빙고 순서 고정 -->
+    <!-- [A] 게임 선택 화면 (번호 없이 아이콘 + 게임명 + (게임 설명) + ▶ 시작) -->
+    <section id="lobbySection" class="lobby-section" aria-label="게임 선택">
       <div class="game-selector-grid">
-        <!-- 첫째 나열: 스도쿠 -->
+        <!-- 스도쿠 -->
         <article class="game-choice-card" data-game="sudoku">
-          <div class="choice-top">
-            <span class="choice-order">1</span>
-            <span class="choice-tag solo-tag">언제든 혼자 플레이</span>
+          <div class="card-head-row">
+            <span class="choice-icon" aria-hidden="true">🧩</span>
+            <button type="button" class="help-link-btn" data-help="sudoku">(게임 설명)</button>
           </div>
-          <div class="choice-icon">🧩</div>
-          <h3 class="choice-title">스도쿠</h3>
-          <p class="choice-desc">
-            빈칸에 알맞은 숫자를 채우는 두뇌 활력 퍼즐! 가벼운 6×6과 정통 9×9 모두 준비되어 있습니다.
-          </p>
-          <div id="cardStatSudoku" class="choice-record">현재 1위 기록 없음</div>
-          <button type="button" class="btn btn-primary btn-lg full-width start-game-btn" data-game="sudoku">
-            스도쿠 시작하기 →
+          <h2 class="choice-title">스도쿠</h2>
+          <button type="button" class="btn btn-primary full-width start-game-btn" data-game="sudoku">
+            <span class="play-ico" aria-hidden="true">▶</span> 시작
           </button>
         </article>
 
-        <!-- 둘째 나열: 십자말풀이 -->
+        <!-- 십자말풀이 -->
         <article class="game-choice-card" data-game="crossword">
-          <div class="choice-top">
-            <span class="choice-order">2</span>
-            <span class="choice-tag solo-tag">언제든 혼자 플레이</span>
+          <div class="card-head-row">
+            <span class="choice-icon" aria-hidden="true">✏️</span>
+            <button type="button" class="help-link-btn" data-help="crossword">(게임 설명)</button>
           </div>
-          <div class="choice-icon">✏️</div>
-          <h3 class="choice-title">십자말풀이</h3>
-          <p class="choice-desc">
-            속담·사자성어·옛 추억이 담긴 가로세로 낱말퍼즐! 글자 터치 버튼으로 편하게 풀 수 있습니다.
-          </p>
-          <div id="cardStatCrossword" class="choice-record">현재 1위 기록 없음</div>
-          <button type="button" class="btn btn-primary btn-lg full-width start-game-btn" data-game="crossword">
-            십자말풀이 시작하기 →
+          <h2 class="choice-title">십자말풀이</h2>
+          <button type="button" class="btn btn-primary full-width start-game-btn" data-game="crossword">
+            <span class="play-ico" aria-hidden="true">▶</span> 시작
           </button>
         </article>
 
-        <!-- 셋째 나열: 테트리스 -->
+        <!-- 테트리스 -->
         <article class="game-choice-card" data-game="tetris">
-          <div class="choice-top">
-            <span class="choice-order">3</span>
-            <span class="choice-tag solo-tag">언제든 혼자 플레이</span>
+          <div class="card-head-row">
+            <span class="choice-icon" aria-hidden="true">🧱</span>
+            <button type="button" class="help-link-btn" data-help="tetris">(게임 설명)</button>
           </div>
-          <div class="choice-icon">🧱</div>
-          <h3 class="choice-title">테트리스</h3>
-          <p class="choice-desc">
-            여유로운 속도로 내려오는 블록을 차곡차곡 맞춰 가로줄을 지우는 손가락·순발력 게임입니다.
-          </p>
-          <div id="cardStatTetris" class="choice-record">현재 1위 기록 없음</div>
-          <button type="button" class="btn btn-primary btn-lg full-width start-game-btn" data-game="tetris">
-            테트리스 시작하기 →
+          <h2 class="choice-title">테트리스</h2>
+          <button type="button" class="btn btn-primary full-width start-game-btn" data-game="tetris">
+            <span class="play-ico" aria-hidden="true">▶</span> 시작
           </button>
         </article>
 
-        <!-- 넷째 나열: 빙고 (3명 이상 동시 접속 확인 시에만 선택 가능!) -->
+        <!-- 빙고 (3명 이상 동시 접속 시 열림) -->
         <article id="bingoChoiceCard" class="game-choice-card locked-game-card" data-game="bingo">
-          <div class="choice-top">
-            <span class="choice-order">4</span>
-            <span id="bingoCardTag" class="choice-tag group-locked-tag">🔒 3명 이상 동시 접속 필요</span>
+          <div class="card-head-row">
+            <span class="choice-icon" aria-hidden="true">🎯</span>
+            <button type="button" class="help-link-btn" data-help="bingo">(게임 설명)</button>
           </div>
-          <div class="choice-icon">🎯</div>
-          <h3 class="choice-title">추억 빙고</h3>
-          <p class="choice-desc">
-            매일 자정 열리는 추억 키워드로 칸을 채우고 단어를 외쳐 한 줄을 먼저 완성하는 우정 게임!
-          </p>
-          <div id="cardStatBingo" class="choice-record">현재 접속 인원 확인 중...</div>
+          <h2 class="choice-title">빙고</h2>
           <button
             id="startBingoBtn"
             type="button"
-            class="btn btn-primary btn-lg full-width start-game-btn"
+            class="btn btn-primary full-width start-game-btn"
             data-game="bingo"
             disabled
           >
-            🔒 3명 이상 접속 시 열림
+            🔒 0/3명
           </button>
         </article>
       </div>
     </section>
 
-    <!-- [B] 선택된 게임 플레이 영역 (게임 선택 시 열림) -->
+    <!-- [B] 미니멀 게임 실행 화면 -->
     <section id="activeGameWrapper" class="hidden">
-      <!-- 상단 빠른 게임 전환 바 (스도쿠 · 십자말풀이 · 테트리스 · 빙고 순서 고정) -->
-      <div class="quick-switch-bar card">
-        <button id="backToLobbyBtn" type="button" class="btn btn-outline btn-sm">
-          ← 게임 선택 마당으로
-        </button>
-        <div class="quick-game-pills">
-          <button type="button" class="btn btn-sm quick-switch-btn" data-game="sudoku">🧩 스도쿠</button>
-          <button type="button" class="btn btn-sm quick-switch-btn" data-game="crossword">✏️ 십자말풀이</button>
-          <button type="button" class="btn btn-sm quick-switch-btn" data-game="tetris">🧱 테트리스</button>
-          <button type="button" class="btn btn-sm quick-switch-btn" id="quickBingoSwitchBtn" data-game="bingo" disabled>
-            🔒 빙고 (3인↑)
-          </button>
+      <div class="game-nav-bar">
+        <button id="backToLobbyBtn" type="button" class="icon-pill-btn">← 목록</button>
+        <div class="game-nav-title">
+          <span id="activeGameIcon">🧩</span>
+          <strong id="activeGameName">스도쿠</strong>
         </div>
+        <button id="activeGameHelpBtn" type="button" class="help-link-btn">(게임 설명)</button>
       </div>
 
-      <!-- 1) 스도쿠 화면 -->
-      <div id="gameViewSudoku" class="card solo-game-card hidden">
-        <div class="section-header">
-          <h2 class="section-title">🧩 두뇌 활력 스도쿠</h2>
-          <span class="status-badge status-locked">점수 경쟁 게임</span>
-        </div>
+      <!-- 1. 스도쿠 -->
+      <div id="gameViewSudoku" class="card minimal-game-card hidden">
         <div id="sudokuMount"></div>
       </div>
 
-      <!-- 2) 십자말풀이 화면 -->
-      <div id="gameViewCrossword" class="card solo-game-card hidden">
-        <div class="section-header">
-          <h2 class="section-title">✏️ 가로세로 추억·상식 십자말풀이</h2>
-          <span class="status-badge status-locked">점수 경쟁 게임</span>
-        </div>
+      <!-- 2. 십자말풀이 -->
+      <div id="gameViewCrossword" class="card minimal-game-card hidden">
         <div id="crosswordMount"></div>
       </div>
 
-      <!-- 3) 테트리스 화면 -->
-      <div id="gameViewTetris" class="card solo-game-card hidden">
-        <div class="section-header">
-          <h2 class="section-title">🧱 손가락 활력 테트리스</h2>
-          <span class="status-badge status-locked">점수 경쟁 게임</span>
-        </div>
+      <!-- 3. 테트리스 -->
+      <div id="gameViewTetris" class="card minimal-game-card hidden">
         <div id="tetrisMount"></div>
       </div>
 
-      <!-- 4) 추억 빙고 화면 (3명 이상 동시 접속 시) -->
-      <div id="gameViewBingo" class="hidden">
-        <div class="card keyword-card" style="margin-bottom: 20px;">
-          <div class="keyword-top-row">
-            <div class="date-badge">
-              📅 <span id="todayDateLabel">오늘의 키워드</span>
-              <span id="keywordCategoryBadge" class="category-pill">추억</span>
-            </div>
-            <div class="midnight-timer">
-              ⏰ 다음 자정 새 키워드까지 <strong id="midnightCountdown">--시간 --분 --초</strong>
-            </div>
+      <!-- 4. 빙고 -->
+      <div id="gameViewBingo" class="card minimal-game-card hidden">
+        <div class="bingo-top-bar">
+          <div>
+            <span id="keywordCategoryBadge" class="mini-tag">추억</span>
+            <h2 id="keywordHeading" class="bingo-keyword-title">로딩 중...</h2>
           </div>
+          <span id="midnightCountdown" class="timer-chip" title="다음 키워드까지 남은 시간">00:00:00</span>
+        </div>
 
-          <div class="keyword-body">
-            <p class="keyword-eyebrow">매일 자정 열리는 오늘의 빙고 키워드</p>
-            <h2 id="keywordHeading" class="keyword-title">로딩 중...</h2>
-            <p id="keywordSubtitle" class="keyword-subtitle"></p>
+        <div id="myScoreSummary" class="compact-stats-row hidden">
+          <span>⭕ <strong id="myMatchedCount">0/9</strong></span>
+          <span>➖ <strong id="myLineCount">0줄</strong></span>
+          <span>🏆 <strong id="myDailyScore">0</strong></span>
+        </div>
+
+        <div id="bingoCelebration" class="celebrate-pill hidden"></div>
+        <div id="bingoGrid" class="bingo-grid" role="grid"></div>
+
+        <!-- 빙고 작성 -->
+        <div id="boardEditorPanel" class="editor-panel">
+          <div id="suggestionChips" class="chip-wrap"></div>
+          <div class="minimal-action-row">
+            <button id="autoFillBtn" type="button" class="btn btn-soft" title="자동 채우기">🎲 자동</button>
+            <button id="clearBoardBtn" type="button" class="btn btn-soft" title="비우기">🧹 비우기</button>
+            <button id="lockBoardBtn" type="button" class="btn btn-primary flex-grow">✓ 완성</button>
           </div>
         </div>
 
-        <div class="card bingo-section">
-          <div class="section-header">
-            <h2 class="section-title">🎯 나의 3×3 추억 빙고판</h2>
-            <span id="boardStateBadge" class="status-badge status-editing">작성 중</span>
+        <!-- 빙고 진행 -->
+        <div id="boardPlayPanel" class="play-panel hidden">
+          <div class="call-bar">
+            <span id="callsRemainingBadge" class="mini-tag accent-tag">📢 2회</span>
+            <div id="myUncalledChips" class="chip-wrap"></div>
+            <form id="callWordForm" class="inline-form">
+              <input id="callWordInput" type="text" maxlength="14" placeholder="단어 외치기" autocomplete="off" />
+              <button id="callWordSubmitBtn" type="submit" class="btn btn-accent">외치기</button>
+            </form>
           </div>
 
-          <div id="myScoreSummary" class="my-score-summary hidden">
-            <div class="score-stat">
-              <span class="stat-label">맞힌 칸</span>
-              <strong id="myMatchedCount" class="stat-value">0 / 9칸</strong>
-            </div>
-            <div class="score-stat">
-              <span class="stat-label">완성한 줄</span>
-              <strong id="myLineCount" class="stat-value">0줄</strong>
-            </div>
-            <div class="score-stat highlight">
-              <span class="stat-label">내 빙고 점수</span>
-              <strong id="myDailyScore" class="stat-value">0점</strong>
-            </div>
+          <div id="calledWordsList" class="chip-wrap"></div>
+          <div id="sharedWordsSection" class="shared-row hidden">
+            <span class="mini-tag">🤝 공감</span>
+            <div id="sharedWordsList" class="chip-wrap"></div>
           </div>
-
-          <div id="bingoCelebration" class="bingo-celebration hidden"></div>
-          <div id="bingoGrid" class="bingo-grid" role="grid"></div>
-
-          <!-- 빙고 작성 패널 -->
-          <div id="boardEditorPanel" class="editor-panel">
-            <div class="editor-guide">
-              💡 칸에 직접 적으시거나 아래 <strong>추천 단어</strong>를 터치해 9칸을 채운 뒤 완성 버튼을 눌러 주세요!
-            </div>
-            <div id="suggestionChips" class="suggestion-chips"></div>
-            <div class="editor-actions">
-              <button id="autoFillBtn" type="button" class="btn btn-secondary">🎲 빈칸 자동 채우기</button>
-              <button id="clearBoardBtn" type="button" class="btn btn-outline">🧹 모두 지우기</button>
-            </div>
-            <button id="lockBoardBtn" type="button" class="btn btn-primary btn-xl full-width">
-              ✅ 빙고판 완성하기 (채점 시작!)
-            </button>
-          </div>
-
-          <!-- 빙고 진행 패널 -->
-          <div id="boardPlayPanel" class="play-panel hidden">
-            <div class="call-word-box">
-              <div class="call-header">
-                <h3>📢 오늘의 단어 외치기</h3>
-                <span id="callsRemainingBadge" class="calls-badge">남은 기회: 2회</span>
-              </div>
-              <p class="call-desc">내가 외친 단어는 접속한 친구 모두의 빙고판에서 정답(⭕)으로 표시됩니다!</p>
-              <div id="myQuickCallRow" class="quick-call-area">
-                <span class="quick-call-label">내 칸의 단어 바로 외치기:</span>
-                <div id="myUncalledChips" class="suggestion-chips"></div>
-              </div>
-              <form id="callWordForm" class="call-word-form">
-                <input id="callWordInput" type="text" maxlength="14" placeholder="외칠 단어를 적어 보세요" autocomplete="off" />
-                <button id="callWordSubmitBtn" type="submit" class="btn btn-accent">단어 외치기!</button>
-              </form>
-            </div>
-
-            <div class="called-words-panel">
-              <h3 class="sub-heading">⭕ 오늘 열린 정답 단어</h3>
-              <div id="calledWordsList" class="called-words-list"></div>
-              <div id="sharedWordsSection" class="shared-words-box hidden">
-                <h4 class="shared-heading">🤝 친구들과 마음이 통한 단어 (2명 이상 일치)</h4>
-                <div id="sharedWordsList" class="called-words-list"></div>
-              </div>
-            </div>
-
-            <!-- 오늘 빙고 참여 친구 미니 현황 -->
-            <div class="called-words-panel">
-              <h3 class="sub-heading">👥 오늘 빙고판 참여 친구 현황</h3>
-              <div id="bingoTodayFriendsList" class="rank-list"></div>
-            </div>
-          </div>
+          <div id="bingoTodayFriendsList" class="rank-list"></div>
         </div>
       </div>
     </section>
 
-    <!-- [C] 최고점수 보드판 (항상 확인 가능! 종합 + 스도쿠 + 십자말풀이 + 테트리스 + 빙고) -->
-    <section id="scoreboardSection" class="card scoreboard-section" aria-labelledby="scoreboardTitle">
-      <div class="section-header">
-        <div>
-          <h2 id="scoreboardTitle" class="section-title">🏆 일곱 벗 최고점수 보드판</h2>
-          <p class="section-desc">각자 시간 날 때 플레이하고 남긴 최고 점수로 순위를 겨룹니다.</p>
+    <!-- [C] 최고점수 보드판 (초미니멀) -->
+    <section id="scoreboardSection" class="card minimal-section" aria-label="최고점수">
+      <div class="section-head-minimal">
+        <h2>🏆 최고점수</h2>
+        <div class="lb-tabs" role="tablist">
+          <button type="button" class="lb-tab active" data-tab="overall" title="종합">전체</button>
+          <button type="button" class="lb-tab" data-tab="sudoku" title="스도쿠">🧩</button>
+          <button type="button" class="lb-tab" data-tab="crossword" title="십자말풀이">✏️</button>
+          <button type="button" class="lb-tab" data-tab="tetris" title="테트리스">🧱</button>
+          <button type="button" class="lb-tab" data-tab="bingo" title="빙고">🎯</button>
         </div>
       </div>
-
-      <!-- 탭: 종합 / 스도쿠 / 십자말풀이 / 테트리스 / 빙고 -->
-      <div class="leaderboard-tabs" role="tablist">
-        <button type="button" class="lb-tab-btn active" data-tab="overall">👑 4종 종합 순위</button>
-        <button type="button" class="lb-tab-btn" data-tab="sudoku">🧩 스도쿠</button>
-        <button type="button" class="lb-tab-btn" data-tab="crossword">✏️ 십자말풀이</button>
-        <button type="button" class="lb-tab-btn" data-tab="tetris">🧱 테트리스</button>
-        <button type="button" class="lb-tab-btn" data-tab="bingo">🎯 추억 빙고</button>
-      </div>
-
       <div id="leaderboardContent" class="rank-list"></div>
-
-      <!-- 최근 점수 등록 소식줄 -->
-      <div id="recentScoreFeedBox" class="recent-feed-box hidden">
-        <h3 class="sub-heading">📣 최근 친구들의 점수 달성 소식</h3>
-        <div id="recentScoreFeedList" class="recent-feed-list"></div>
-      </div>
     </section>
 
-    <!-- [D] 인사 방명록 (항상 보드판 아래 배치) -->
-    <section class="card guestbook-section" aria-labelledby="guestbookTitle">
-      <div class="section-header guestbook-header">
-        <div>
-          <h2 id="guestbookTitle" class="section-title">💬 친구들과 나누는 안부 인사장</h2>
-          <p class="section-desc">게임을 마친 후 친구들에게 따스한 인사를 남겨 보세요!</p>
-        </div>
+    <!-- [D] 인사 방명록 (초미니멀) -->
+    <section class="card minimal-section" aria-label="인사">
+      <div class="section-head-minimal">
+        <h2>💬 인사</h2>
       </div>
 
-      <div class="quick-greetings-box">
-        <span class="quick-greeting-label">👇 문구를 누르면 입력창에 바로 들어갑니다:</span>
-        <div class="quick-greeting-chips">
-          <button type="button" class="greeting-chip" data-text="오늘 비 오는데 무릎은 괜찮나?">
-            “오늘 비 오는데 무릎은 괜찮나?”
-          </button>
-          <button type="button" class="greeting-chip" data-text="점심은 뭐 먹었어? 든든하게 챙겨 드시게!">
-            “점심은 뭐 먹었어?”
-          </button>
-          <button type="button" class="greeting-chip" data-text="방금 스도쿠·십자말풀이 한 판 하고 점수 남겨 두었네 허허~">
-            “한 판 하고 점수 남겨 두었네 허허~”
-          </button>
-          <button type="button" class="greeting-chip" data-text="테트리스 오랜만에 하니 손가락 운동 제대로 되구먼!">
-            “손가락 운동 제대로 되구먼!”
-          </button>
-          <button type="button" class="greeting-chip" data-text="오늘 하루도 건강하고 기분 좋게 보내시게나!">
-            “오늘도 건강히 보내시게!”
-          </button>
-        </div>
+      <div class="chip-wrap greeting-chips-row">
+        <button type="button" class="soft-chip greeting-chip" data-text="오늘 비 오는데 무릎은 괜찮나?">🌧️ 무릎 괜찮나?</button>
+        <button type="button" class="soft-chip greeting-chip" data-text="점심은 뭐 먹었어?">🍚 점심 뭐 먹었어?</button>
+        <button type="button" class="soft-chip greeting-chip" data-text="오늘도 건강하게 잘 보내세!">😊 건강하시게!</button>
       </div>
 
-      <form id="guestbookForm" class="guestbook-form">
-        <input
-          id="guestbookInput"
-          type="text"
-          maxlength="180"
-          placeholder="예: 오늘 비 오는데 무릎은 괜찮나? 점심은 뭐 먹었어?"
-          autocomplete="off"
-        />
-        <button type="submit" class="btn btn-primary btn-lg">💌 인사 남기기</button>
+      <form id="guestbookForm" class="inline-form">
+        <input id="guestbookInput" type="text" maxlength="180" placeholder="짧은 인사 남기기..." autocomplete="off" />
+        <button type="submit" class="btn btn-primary" aria-label="인사 보내기">💌</button>
       </form>
 
       <div id="guestbookList" class="guestbook-list" aria-live="polite"></div>
     </section>
-
-    <!-- [E] 하단 초대 & 체험 도우미 -->
-    <footer class="card helper-footer">
-      <div class="helper-row">
-        <div class="helper-info">
-          <strong>💡 안내:</strong> 혼자 테스트하실 때 <strong>[체험용 친구·접속자 채우기]</strong>를 누르면 친구들의 점수 기록과 <strong>3명 이상 동시 접속(빙고 열림)</strong> 상태를 바로 체험해 보실 수 있습니다.
-        </div>
-        <div class="helper-buttons">
-          <button id="copyLinkBtn" type="button" class="btn btn-outline btn-sm">🔗 모임방 주소 복사</button>
-          <button id="demoPopulateBtn" type="button" class="btn btn-outline btn-sm">👥 체험용 친구·접속자 채우기</button>
-          <button id="demoClearBtn" type="button" class="btn btn-outline btn-sm hidden">🧹 체험용 데이터 지우기</button>
-          <button id="nextTopicBtn" type="button" class="btn btn-outline btn-sm">⏭️ 빙고 다른 키워드 열기</button>
-        </div>
-      </div>
-    </footer>
   </main>
 
-  <!-- 친구 빙고판 미리보기 모달 -->
-  <div id="friendBoardModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+  <!-- 게임 설명 모달 -->
+  <div id="helpModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
     <div class="modal-card">
       <div class="modal-header">
-        <h3 id="friendModalTitle">친구의 빙고판</h3>
-        <button id="closeFriendModalBtn" type="button" class="btn btn-outline btn-sm">닫기 ✕</button>
+        <h3 id="helpModalTitle">게임 설명</h3>
+        <button id="closeHelpModalBtn" type="button" class="icon-btn" aria-label="닫기">✕</button>
       </div>
-      <div id="friendModalStats" class="friend-modal-stats"></div>
-      <div id="friendModalGrid" class="bingo-grid friend-preview-grid"></div>
+      <div id="helpModalBody" class="help-modal-body"></div>
+      <button id="helpModalOkBtn" type="button" class="btn btn-primary full-width">확인</button>
     </div>
   </div>
 
+  <!-- 설정 / Firebase 연결 / 체험 도구 모달 -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="settingsTitle">⚙️ 설정</h3>
+        <button id="closeSettingsBtn" type="button" class="icon-btn" aria-label="닫기">✕</button>
+      </div>
+
+      <div class="settings-group">
+        <div class="settings-label">
+          <span>🔥 Firebase 실시간 서버</span>
+          <span id="backendModeBadge" class="mini-tag">체험 모드</span>
+        </div>
+        <form id="firebaseUrlForm" class="inline-form">
+          <input
+            id="firebaseUrlInput"
+            type="url"
+            placeholder="https://프로젝트-default-rtdb.firebasedatabase.app"
+          />
+          <button type="submit" class="btn btn-primary">연결</button>
+        </form>
+      </div>
+
+      <div class="settings-group">
+        <div class="settings-label"><span>🛠️ 기타</span></div>
+        <div class="settings-btn-col">
+          <button id="copyLinkBtn" type="button" class="btn btn-soft full-width">🔗 초대 주소 복사</button>
+          <button id="demoPopulateBtn" type="button" class="btn btn-soft full-width">👥 체험 친구 추가 (빙고 열기 테스트)</button>
+          <button id="demoClearBtn" type="button" class="btn btn-soft full-width hidden">🧹 체험 친구 지우기</button>
+          <button id="nextTopicBtn" type="button" class="btn btn-soft full-width">⏭️ 빙고 다음 키워드</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 친구 빙고판 모달 -->
+  <div id="friendBoardModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="friendModalTitle">빙고판</h3>
+        <button id="closeFriendModalBtn" type="button" class="icon-btn" aria-label="닫기">✕</button>
+      </div>
+      <div id="friendModalStats" class="friend-modal-stats"></div>
+      <div id="friendModalGrid" class="bingo-grid"></div>
+    </div>
+  </div>
+
+  <!-- Firebase Compat SDK (실시간 DB용) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
   <script src="keywords.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="firebase-api.js"></script>
   <script src="local-api.js"></script>
   <script src="puzzles.js"></script>
   <script src="games.js"></script>

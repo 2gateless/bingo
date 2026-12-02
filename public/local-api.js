@@ -2,6 +2,7 @@
 // - Node 서버(server.js)가 없을 때 /api/* 요청을 가로채 이 기기의 localStorage로 처리합니다.
 // - 점수·방명록은 이 기기(브라우저)에만 저장되며, 친구들과 실시간 공유는 되지 않습니다.
 (() => {
+  if (window.__FIREBASE_ACTIVE__) return;
   const isStaticHost =
     location.protocol === "file:" ||
     /\.github\.io$/i.test(location.hostname) ||
@@ -392,17 +393,7 @@
   }
 
   function enableLocalMode() {
-    if (localMode && document.getElementById("localModeBanner")) return;
     localMode = true;
-    const show = () => {
-      if (document.getElementById("localModeBanner")) return;
-      const el = document.createElement("div");
-      el.id = "localModeBanner";
-      el.className = "local-mode-banner";
-      el.innerHTML = "📱 <strong>체험 모드</strong> · 점수와 인사말이 이 기기에만 저장됩니다. (친구들과 공유하려면 서버 배포가 필요합니다)";
-      document.body.insertBefore(el, document.body.firstChild);
-    };
-    if (document.body) show(); else document.addEventListener("DOMContentLoaded", show);
   }
 
   window.fetch = async (input, init) => {
