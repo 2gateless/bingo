@@ -205,39 +205,34 @@ body {
   gap: 6px;
 }
 
-/* 접속자 한 줄 스트립 */
+/* 접속자 한 줄 스트립 (슬림 1줄 기본 + 전체 펼치기 지원) */
 .presence-strip {
   background: #e6f2e5;
   border-top: 1px solid var(--border);
-  padding: 7px 0;
+  padding: 5px 0;
 }
 
 .presence-inner {
   display: flex;
   align-items: center;
-  gap: 8px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.presence-inner::-webkit-scrollbar {
-  display: none;
+  gap: 6px;
 }
 
 .online-count-badge {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 3px 10px;
+  gap: 4px;
+  padding: 2px 8px;
   border-radius: 999px;
   background: #e8f8ee;
   color: #14532d;
-  font-size: 0.86rem;
+  font-size: 0.78rem;
   flex-shrink: 0;
 }
 
 .pulse-dot {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: var(--online);
 }
@@ -245,18 +240,50 @@ body {
 .presence-badges {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.presence-badges::-webkit-scrollbar {
+  display: none;
+}
+
+.presence-strip.expanded .presence-inner {
+  align-items: flex-start;
+}
+
+.presence-strip.expanded .presence-badges {
+  flex-wrap: wrap;
+  overflow-x: visible;
+}
+
+.presence-toggle-btn {
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-sub);
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
 }
 
 .user-pill {
-  padding: 3px 10px;
+  padding: 2px 8px;
   border-radius: 999px;
-  font-size: 0.86rem;
+  font-size: 0.78rem;
   font-weight: 700;
   background: var(--surface);
   border: 1px solid #bbf7d0;
   color: #166534;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .user-pill.is-me {

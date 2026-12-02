@@ -10,7 +10,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
-  <link rel="stylesheet" href="styles.css?v=17" />
+  <link rel="stylesheet" href="styles.css?v=18" />
 </head>
 <body>
   <!-- 닉네임 입장 모달 -->
@@ -56,14 +56,15 @@
       </div>
     </div>
 
-    <!-- 온라인 접속자 한 줄 표시 -->
-    <div class="presence-strip">
+    <!-- 온라인 접속자 한 줄 표시 (인원이 많을 때 슬림 1줄 + 전체 펼치기/접기) -->
+    <div id="presenceStrip" class="presence-strip">
       <div class="container presence-inner">
         <span class="online-count-badge" title="현재 온라인 접속자">
           <span class="pulse-dot"></span>
           <strong id="onlineCountText">0</strong>
         </span>
         <div id="onlineUsersList" class="presence-badges" aria-live="polite"></div>
+        <button id="presenceToggleBtn" type="button" class="presence-toggle-btn hidden" aria-expanded="false"></button>
       </div>
     </div>
   </header>
@@ -336,12 +337,12 @@
   <!-- Firebase Compat SDK (실시간 DB용) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
-  <script src="keywords.js?v=17"></script>
-  <script src="firebase-config.js?v=17"></script>
-  <script src="firebase-api.js?v=17"></script>
-  <script src="local-api.js?v=17"></script>
-  <script src="puzzles.js?v=17"></script>
-  <script src="games.js?v=17"></script>
-  <script src="app.js?v=17"></script>
+  <script src="keywords.js?v=18"></script>
+  <script src="firebase-config.js?v=18"></script>
+  <script src="firebase-api.js?v=18"></script>
+  <script src="local-api.js?v=18"></script>
+  <script src="puzzles.js?v=18"></script>
+  <script src="games.js?v=18"></script>
+  <script src="app.js?v=18"></script>
 </body>
 </html>

@@ -132,8 +132,11 @@
   const currentUserLabel = document.getElementById("currentUserLabel");
   const settingsBtn = document.getElementById("settingsBtn");
 
+  const presenceStrip = document.getElementById("presenceStrip");
   const onlineCountText = document.getElementById("onlineCountText");
   const onlineUsersList = document.getElementById("onlineUsersList");
+  const presenceToggleBtn = document.getElementById("presenceToggleBtn");
+  let isPresenceExpanded = false;
 
   const lobbySection = document.getElementById("lobbySection");
   const activeGameWrapper = document.getElementById("activeGameWrapper");
@@ -588,17 +591,35 @@
     demoClearBtn.classList.toggle("hidden", !state.hasDemoData);
   }
 
+  presenceToggleBtn?.addEventListener("click", () => {
+    isPresenceExpanded = !isPresenceExpanded;
+    presenceStrip?.classList.toggle("expanded", isPresenceExpanded);
+    if (appState) renderPresenceAndBingoGate(appState);
+  });
+
   function renderPresenceAndBingoGate(state) {
     const { onlineCount, bingoMinOnline, bingoUnlocked, members } = state.presence;
     onlineCountText.textContent = onlineCount;
+    const list = members || [];
 
-    onlineUsersList.innerHTML = (members || [])
+    onlineUsersList.innerHTML = list
       .map((m) => {
         const isMe = m.nickname === myNickname;
         if (m.online) return `<span class="user-pill ${isMe ? "is-me" : ""}">${escapeHtml(m.nickname)}</span>`;
         return `<span class="user-pill offline">${escapeHtml(m.nickname)}</span>`;
       })
       .join("");
+
+    if (presenceToggleBtn) {
+      const showToggle = list.length >= 4;
+      presenceToggleBtn.classList.toggle("hidden", !showToggle);
+      if (!showToggle && isPresenceExpanded) {
+        isPresenceExpanded = false;
+        presenceStrip?.classList.remove("expanded");
+      }
+      presenceToggleBtn.setAttribute("aria-expanded", String(isPresenceExpanded));
+      presenceToggleBtn.textContent = isPresenceExpanded ? "접기 ▴" : `전체 ${list.length} ▾`;
+    }
 
     bingoChoiceCard.classList.toggle("locked-game-card", !bingoUnlocked);
     if (bingoLockBadge) {
