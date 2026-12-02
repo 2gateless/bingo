@@ -66,6 +66,51 @@
   let currentGameView = null;
   let activeLeaderboardTab = "overall";
   let deferredInstallPrompt = null;
+  let suppressPopstate = false;
+
+  // 초기 화면 기준 히스토리 상태 설정 (초기 화면에서 뒤로가기 시에만 앱 종료)
+  if (history.replaceState) {
+    history.replaceState({ view: "lobby" }, "");
+  }
+
+  function pushSubHistory(stateObj) {
+    if (history.pushState) {
+      history.pushState(stateObj, "");
+    }
+  }
+
+  function popSubHistoryIfMatches(viewName) {
+    if (history.state && history.state.view === viewName) {
+      suppressPopstate = true;
+      history.back();
+      setTimeout(() => { suppressPopstate = false; }, 120);
+    }
+  }
+
+  function getOpenModals() {
+    return [helpModal, settingsModal, allLeaderboardModal, allHelloModal, friendBoardModal]
+      .filter((m) => m && !m.classList.contains("hidden"));
+  }
+
+  function closeAllModalsUi() {
+    [helpModal, settingsModal, allLeaderboardModal, allHelloModal, friendBoardModal].forEach((m) => {
+      if (m) m.classList.add("hidden");
+    });
+  }
+
+  function openModalWithHistory(modalEl) {
+    if (!modalEl) return;
+    if (modalEl.classList.contains("hidden")) {
+      modalEl.classList.remove("hidden");
+      pushSubHistory({ view: "modal", id: modalEl.id });
+    }
+  }
+
+  function closeModalWithHistory(modalEl) {
+    if (!modalEl || modalEl.classList.contains("hidden")) return;
+    modalEl.classList.add("hidden");
+    popSubHistoryIfMatches("modal");
+  }
 
   let draftCells = Array(9).fill("");
   let activeSlotIndex = 0;
@@ -290,7 +335,7 @@
     if (!info) return;
     helpModalTitle.textContent = `${info.icon} ${info.name} 설명`;
     helpModalBody.innerHTML = info.helpHtml;
-    helpModal.classList.remove("hidden");
+    openModalWithHistory(helpModal);
   }
 
   document.querySelectorAll(".help-q-btn[data-help]").forEach((btn) => {
@@ -304,7 +349,7 @@
     if (currentGameView) openHelpModal(currentGameView);
   });
 
-  const closeHelp = () => helpModal.classList.add("hidden");
+  const closeHelp = () => closeModalWithHistory(helpModal);
   closeHelpModalBtn.addEventListener("click", closeHelp);
   helpModalOkBtn.addEventListener("click", closeHelp);
   helpModal.addEventListener("click", (e) => { if (e.target === helpModal) closeHelp(); });
@@ -316,9 +361,9 @@
       firebaseUrlInput.value = fb.getSavedFirebaseUrl();
       backendModeBadge.textContent = fb.mode === "firebase" ? "🟢 Firebase 연결됨" : "체험 모드";
     }
-    settingsModal.classList.remove("hidden");
+    openModalWithHistory(settingsModal);
   });
-  const closeSettings = () => settingsModal.classList.add("hidden");
+  const closeSettings = () => closeModalWithHistory(settingsModal);
   closeSettingsBtn.addEventListener("click", closeSettings);
   settingsModal.addEventListener("click", (e) => { if (e.target === settingsModal) closeSettings(); });
 
@@ -359,6 +404,7 @@
       }
     }
     window.SoloGames.pauseBackgroundGames();
+    const wasInLobby = currentGameView === null;
     currentGameView = gameName;
     const meta = GAME_META[gameName];
     activeGameIcon.textContent = meta.icon;
@@ -367,6 +413,12 @@
     lobbySection.classList.add("hidden");
     activeGameWrapper.classList.remove("hidden");
     Object.keys(gameViews).forEach((k) => gameViews[k].classList.toggle("hidden", k !== gameName));
+
+    if (wasInLobby) {
+      pushSubHistory({ view: "game", game: gameName });
+    } else if (history.replaceState) {
+      history.replaceState({ view: "game", game: gameName }, "");
+    }
 
     if (gameName === "sudoku") window.SoloGames.startSudoku("6x6", false);
     else if (gameName === "crossword") window.SoloGames.startCrossword(false);
@@ -378,7 +430,7 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function showLobby() {
+  function showLobbyUiOnly() {
     window.SoloGames.pauseBackgroundGames();
     currentGameView = null;
     activeGameWrapper.classList.add("hidden");
@@ -388,6 +440,38 @@
     if (appState) renderLeaderboards(appState);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
+
+  function showLobby() {
+    showLobbyUiOnly();
+    popSubHistoryIfMatches("game");
+  }
+
+  // 휴대폰 뒤로가기(popstate) 처리: 어느 화면이든 초기 화면으로, 초기 화면에서만 앱 종료
+  window.addEventListener("popstate", () => {
+    if (suppressPopstate) {
+      suppressPopstate = false;
+      return;
+    }
+
+    // 1) 열린 모달이 있으면 닫고 현재 화면/초기 화면 유지
+    if (getOpenModals().length > 0) {
+      closeAllModalsUi();
+      return;
+    }
+
+    // 2) Hello 입력창 작성 중이었으면 포커스 해제하고 초기 화면 상단으로 복귀
+    if (document.activeElement === guestbookInput) {
+      guestbookInput.blur();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+
+    // 3) 게임 실행 중이었으면 앱 초기 화면(로비)으로 복귀
+    if (currentGameView !== null) {
+      showLobbyUiOnly();
+      return;
+    }
+  });
 
   document.querySelectorAll(".game-quad-cell").forEach((cell) => {
     cell.addEventListener("click", () => openGame(cell.dataset.game));
@@ -757,10 +841,10 @@
     const tabName = activeLeaderboardTab === "overall" ? "종합" : (GAME_META[activeLeaderboardTab]?.name || "");
     allLbTitle.textContent = `LeaderBoard (${tabName})`;
     allLeaderboardContent.innerHTML = buildLeaderboardHtml(appState, null);
-    allLeaderboardModal.classList.remove("hidden");
+    openModalWithHistory(allLeaderboardModal);
   });
-  closeAllLbBtn.addEventListener("click", () => allLeaderboardModal.classList.add("hidden"));
-  allLeaderboardModal.addEventListener("click", (e) => { if (e.target === allLeaderboardModal) allLeaderboardModal.classList.add("hidden"); });
+  closeAllLbBtn.addEventListener("click", () => closeModalWithHistory(allLeaderboardModal));
+  allLeaderboardModal.addEventListener("click", (e) => { if (e.target === allLeaderboardModal) closeModalWithHistory(allLeaderboardModal); });
 
   // 친구 빙고판 모달
   function openFriendModal(nick) {
@@ -776,14 +860,16 @@
         </div>
       `)
       .join("");
-    friendBoardModal.classList.remove("hidden");
+    openModalWithHistory(friendBoardModal);
   }
-  closeFriendModalBtn.addEventListener("click", () => friendBoardModal.classList.add("hidden"));
-  friendBoardModal.addEventListener("click", (e) => { if (e.target === friendBoardModal) friendBoardModal.classList.add("hidden"); });
+  closeFriendModalBtn.addEventListener("click", () => closeModalWithHistory(friendBoardModal));
+  friendBoardModal.addEventListener("click", (e) => { if (e.target === friendBoardModal) closeModalWithHistory(friendBoardModal); });
 
-  // 인사 방명록
-  document.querySelectorAll(".greeting-chip").forEach((c) => {
-    c.addEventListener("click", () => { guestbookInput.value = c.dataset.text; guestbookInput.focus(); });
+  // Hello 입력 중 뒤로가기 시 앱 종료 대신 초기 화면 복귀 처리
+  guestbookInput.addEventListener("focus", () => {
+    if (!history.state || history.state.view === "lobby") {
+      pushSubHistory({ view: "hello-input" });
+    }
   });
 
   guestbookForm.addEventListener("submit", async (e) => {
@@ -793,6 +879,8 @@
     try {
       const res = await apiPost("/api/guestbook", { nickname: myNickname, message });
       guestbookInput.value = "";
+      guestbookInput.blur();
+      popSubHistoryIfMatches("hello-input");
       handleNewState(res.state);
     } catch (err) {
       showToast(err.message);
@@ -849,10 +937,10 @@
     if (!appState) return;
     allGuestbookContent.innerHTML = buildGuestbookHtml(appState.guestbook, appState.presence, null);
     bindLikeButtons(allGuestbookContent);
-    allHelloModal.classList.remove("hidden");
+    openModalWithHistory(allHelloModal);
   });
-  closeAllHelloBtn.addEventListener("click", () => allHelloModal.classList.add("hidden"));
-  allHelloModal.addEventListener("click", (e) => { if (e.target === allHelloModal) allHelloModal.classList.add("hidden"); });
+  closeAllHelloBtn.addEventListener("click", () => closeModalWithHistory(allHelloModal));
+  allHelloModal.addEventListener("click", (e) => { if (e.target === allHelloModal) closeModalWithHistory(allHelloModal); });
 
   // 로그인 & 기타 설정 버튼
   async function performLogin(nick) {
