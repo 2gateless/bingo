@@ -446,6 +446,7 @@
     lobbySection.classList.add("hidden");
     activeGameWrapper.classList.remove("hidden");
     document.body.classList.toggle("playing-tetris", gameName === "tetris");
+    document.body.classList.toggle("playing-crossword", gameName === "crossword");
     Object.keys(gameViews).forEach((k) => gameViews[k].classList.toggle("hidden", k !== gameName));
 
     if (wasInLobby) {
@@ -467,7 +468,7 @@
   function showLobbyUiOnly() {
     window.SoloGames.pauseBackgroundGames();
     currentGameView = null;
-    document.body.classList.remove("playing-tetris");
+    document.body.classList.remove("playing-tetris", "playing-crossword");
     activeGameWrapper.classList.add("hidden");
     lobbySection.classList.remove("hidden");
     activeLeaderboardTab = "overall";

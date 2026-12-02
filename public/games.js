@@ -364,40 +364,37 @@ window.SoloGames = (() => {
       .join("");
 
     root.innerHTML = `
-      <div class="mini-toolbar">
+      <div class="mini-toolbar cw-toolbar">
         <div class="compact-stats-row" style="margin:0;">
           <span>⭕ <strong>${solvedWords}/${totalWords}</strong></span>
           <span>🏆 <strong>${currentScore}</strong></span>
         </div>
-        <div style="display:flex;gap:6px;">
-          <button type="button" class="btn btn-soft" style="min-height:40px;padding:6px 12px;" id="cwHintBtn" ${cwState.hintsUsed >= cwState.maxHints || cwState.completed ? "disabled" : ""}>💡 ${cwState.maxHints - cwState.hintsUsed}</button>
-          <button type="button" class="icon-btn" id="cwNextSetBtn" title="다른 문제">🔄</button>
+        <div style="display:flex;gap:5px;align-items:center;">
+          <button type="button" class="btn btn-soft cw-tool-btn" id="cwHintBtn" ${cwState.hintsUsed >= cwState.maxHints || cwState.completed ? "disabled" : ""}>💡 ${cwState.maxHints - cwState.hintsUsed}</button>
+          <button type="button" class="icon-btn cw-tool-btn" id="cwNextSetBtn" title="다른 문제">🔄</button>
         </div>
       </div>
 
-      ${cwState.completed ? `<div class="celebrate-pill">🎉 전체 완성! ${currentScore}점 기록됨</div>` : ""}
+      ${cwState.completed ? `<div class="celebrate-pill cw-celebrate">🎉 전체 완성! ${currentScore}점 기록됨</div>` : ""}
 
       <div class="cw-clue-bar">
-        <div class="cw-clue-top">
-          <span class="mini-tag">${activeWord.dir === "across" ? "→ 가로" : "↓ 세로"} ${activeWord.num} (${activeWord.answer.length}자)</span>
-        </div>
-        <p class="cw-clue-text">${activeWord.clue}</p>
+        <p class="cw-clue-text"><span class="cw-clue-tag">${activeWord.dir === "across" ? "→" : "↓"}${activeWord.num}(${activeWord.answer.length})</span> ${activeWord.clue}</p>
         <div class="cw-clue-pills">${wordPills}</div>
       </div>
 
       <div class="cw-board" style="grid-template-columns: repeat(${pz.size}, 1fr);">${gridHtml.join("")}</div>
 
-      <div class="chip-wrap" style="justify-content:center;margin-bottom:10px;">
+      <div class="chip-wrap cw-syl-wrap">
         ${cwState.syllablePool.map((ch) => `<button type="button" class="word-chip cw-syl-btn" data-ch="${ch}">${ch}</button>`).join("")}
-        <button type="button" class="word-chip" id="cwBackBtn">⌫</button>
+        <button type="button" class="word-chip cw-back-chip" id="cwBackBtn" aria-label="지우기">⌫</button>
       </div>
 
-      <form id="cwWordInputForm" class="inline-form" style="margin-bottom:12px;">
+      <form id="cwWordInputForm" class="inline-form cw-input-form">
         <input id="cwDirectInput" type="text" maxlength="${activeWord.answer.length}" placeholder="직접 입력 (${activeWord.answer.length}자)" autocomplete="off" />
         <button type="submit" class="btn btn-soft">입력</button>
       </form>
 
-      <button type="button" class="btn btn-primary full-width" id="cwSaveScoreBtn" ${currentScore <= 0 || cwState.scoreSubmitted ? "disabled" : ""}>
+      <button type="button" class="btn btn-primary full-width cw-save-btn" id="cwSaveScoreBtn" ${currentScore <= 0 || cwState.scoreSubmitted ? "disabled" : ""}>
         ${cwState.scoreSubmitted ? "✓ 점수 기록 완료" : `🏆 ${currentScore}점 기록`}
       </button>
     `;
