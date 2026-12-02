@@ -946,11 +946,10 @@
         return `
           <article class="guestbook-item">
             <div class="gb-top">
-              <span class="gb-author">${on.has(m.nickname) ? "🟢" : "⚪"} ${escapeHtml(m.nickname)}</span>
-              <span class="gb-time">${formatRelativeTime(m.createdAt)}${m.editedAt ? " (수정됨)" : ""}</span>
-            </div>
-            <div class="gb-bottom">
-              <p class="gb-message">${escapeHtml(m.message)}</p>
+              <div class="gb-meta">
+                <span class="gb-author">${on.has(m.nickname) ? "🟢" : "⚪"} ${escapeHtml(m.nickname)}</span>
+                <span class="gb-time">${formatRelativeTime(m.createdAt)}${m.editedAt ? " (수정됨)" : ""}</span>
+              </div>
               <div class="gb-actions-inline">
                 ${
                   isMine
@@ -960,6 +959,9 @@
                 }
                 <button type="button" class="like-btn ${liked ? "liked" : ""}" data-id="${escapeHtml(m.id)}">❤️ ${likes.length || ""}</button>
               </div>
+            </div>
+            <div class="gb-bottom">
+              <p class="gb-message">${escapeHtml(m.message)}</p>
             </div>
           </article>
         `;

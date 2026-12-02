@@ -997,7 +997,16 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 4px;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin-bottom: 6px;
+}
+
+.gb-meta {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
 }
 
 .gb-author {
@@ -1006,20 +1015,21 @@ body {
 }
 
 .gb-time {
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   color: var(--ink-sub);
 }
 
 .gb-bottom {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 10px;
+  display: block;
 }
 
 .gb-message {
   margin: 0;
-  font-size: 0.98rem;
+  width: 100%;
+  font-size: 0.96rem;
+  line-height: 1.45;
+  word-break: normal;
+  overflow-wrap: anywhere;
 }
 
 .gb-actions-inline {
