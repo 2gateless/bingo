@@ -88,12 +88,12 @@
   }
 
   function getOpenModals() {
-    return [helpModal, settingsModal, allLeaderboardModal, allHelloModal, friendBoardModal]
+    return [helpModal, settingsModal, allLeaderboardModal, allHelloModal, editHelloModal, friendBoardModal]
       .filter((m) => m && !m.classList.contains("hidden"));
   }
 
   function closeAllModalsUi() {
-    [helpModal, settingsModal, allLeaderboardModal, allHelloModal, friendBoardModal].forEach((m) => {
+    [helpModal, settingsModal, allLeaderboardModal, allHelloModal, editHelloModal, friendBoardModal].forEach((m) => {
       if (m) m.classList.add("hidden");
     });
   }
@@ -193,6 +193,11 @@
   const allHelloModal = document.getElementById("allHelloModal");
   const allGuestbookContent = document.getElementById("allGuestbookContent");
   const closeAllHelloBtn = document.getElementById("closeAllHelloBtn");
+  const editHelloModal = document.getElementById("editHelloModal");
+  const editHelloForm = document.getElementById("editHelloForm");
+  const editHelloInput = document.getElementById("editHelloInput");
+  const closeEditHelloBtn = document.getElementById("closeEditHelloBtn");
+  let editingMessageId = null;
   const toastBanner = document.getElementById("toastBanner");
 
   const helpModal = document.getElementById("helpModal");
@@ -896,15 +901,24 @@
       .map((m) => {
         const likes = Array.isArray(m.likes) ? m.likes : [];
         const liked = likes.includes(myNickname);
+        const isMine = myNickname && m.nickname === myNickname;
         return `
           <article class="guestbook-item">
             <div class="gb-top">
               <span class="gb-author">${on.has(m.nickname) ? "🟢" : "⚪"} ${escapeHtml(m.nickname)}</span>
-              <span class="gb-time">${formatRelativeTime(m.createdAt)}</span>
+              <span class="gb-time">${formatRelativeTime(m.createdAt)}${m.editedAt ? " (수정됨)" : ""}</span>
             </div>
             <div class="gb-bottom">
               <p class="gb-message">${escapeHtml(m.message)}</p>
-              <button type="button" class="like-btn ${liked ? "liked" : ""}" data-id="${escapeHtml(m.id)}">❤️ ${likes.length || ""}</button>
+              <div class="gb-actions-inline">
+                ${
+                  isMine
+                    ? `<button type="button" class="gb-mini-btn edit-gb-btn" data-id="${escapeHtml(m.id)}" title="수정" aria-label="수정">✏️</button>
+                       <button type="button" class="gb-mini-btn del-gb-btn" data-id="${escapeHtml(m.id)}" title="삭제" aria-label="삭제">🗑️</button>`
+                    : ""
+                }
+                <button type="button" class="like-btn ${liked ? "liked" : ""}" data-id="${escapeHtml(m.id)}">❤️ ${likes.length || ""}</button>
+              </div>
             </div>
           </article>
         `;
@@ -921,7 +935,53 @@
         } catch (_) {}
       });
     });
+
+    container.querySelectorAll(".edit-gb-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        if (!appState) return;
+        const target = (appState.guestbook || []).find((m) => m.id === b.dataset.id);
+        if (!target) return;
+        editingMessageId = target.id;
+        editHelloInput.value = target.message;
+        openModalWithHistory(editHelloModal);
+        setTimeout(() => editHelloInput.focus(), 60);
+      });
+    });
+
+    container.querySelectorAll(".del-gb-btn").forEach((b) => {
+      b.addEventListener("click", async () => {
+        if (!window.confirm("이 인사말을 삭제할까요?")) return;
+        try {
+          const res = await apiPost("/api/guestbook/delete", { nickname: myNickname, messageId: b.dataset.id });
+          handleNewState(res.state);
+          showToast("인사말이 삭제되었습니다.");
+        } catch (err) {
+          showToast(err.message);
+        }
+      });
+    });
   }
+
+  editHelloForm?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const message = editHelloInput.value.trim();
+    if (!editingMessageId || !message) return;
+    try {
+      const res = await apiPost("/api/guestbook/edit", {
+        nickname: myNickname,
+        messageId: editingMessageId,
+        message
+      });
+      editingMessageId = null;
+      closeModalWithHistory(editHelloModal);
+      handleNewState(res.state);
+      showToast("인사말이 수정되었습니다.");
+    } catch (err) {
+      showToast(err.message);
+    }
+  });
+  closeEditHelloBtn?.addEventListener("click", () => closeModalWithHistory(editHelloModal));
+  editHelloModal?.addEventListener("click", (e) => { if (e.target === editHelloModal) closeModalWithHistory(editHelloModal); });
 
   function renderGuestbook(entries, presence) {
     // 첫 화면에는 가장 최근 인사 1건만 표시

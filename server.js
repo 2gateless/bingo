@@ -1070,6 +1070,33 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { ok: true, state: buildStatePayload(nickname) });
     }
 
+    if (req.method === "POST" && pathname === "/api/guestbook/edit") {
+      const body = await readJsonBody(req);
+      const nickname = cleanNickname(body.nickname);
+      const message = typeof body.message === "string" ? body.message.trim().slice(0, 200) : "";
+      if (!nickname || !body.messageId || !message) return sendJson(res, 400, { error: "수정할 내용을 입력해 주세요." });
+      const target = (store.guestbook || []).find((m) => m.id === body.messageId);
+      if (!target) return sendJson(res, 404, { error: "인사말을 찾을 수 없습니다." });
+      if (target.nickname !== nickname) return sendJson(res, 403, { error: "본인이 작성한 글만 수정할 수 있습니다." });
+      target.message = message;
+      target.editedAt = Date.now();
+      saveStore();
+      broadcastUpdate("guestbook");
+      return sendJson(res, 200, { ok: true, state: buildStatePayload(nickname) });
+    }
+
+    if (req.method === "POST" && pathname === "/api/guestbook/delete") {
+      const body = await readJsonBody(req);
+      const nickname = cleanNickname(body.nickname);
+      const idx = (store.guestbook || []).findIndex((m) => m.id === body.messageId);
+      if (idx < 0) return sendJson(res, 404, { error: "인사말을 찾을 수 없습니다." });
+      if (store.guestbook[idx].nickname !== nickname) return sendJson(res, 403, { error: "본인이 작성한 글만 삭제할 수 있습니다." });
+      store.guestbook.splice(idx, 1);
+      saveStore();
+      broadcastUpdate("guestbook");
+      return sendJson(res, 200, { ok: true, state: buildStatePayload(nickname) });
+    }
+
     // 8. 체험용 예시 친구(점수 + 동시접속 3명 조건 체험)
     if (req.method === "POST" && pathname === "/api/demo/populate") {
       const body = await readJsonBody(req);

@@ -10,7 +10,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
-  <link rel="stylesheet" href="styles.css?v=11" />
+  <link rel="stylesheet" href="styles.css?v=12" />
 </head>
 <body>
   <!-- 닉네임 입장 모달 -->
@@ -247,6 +247,20 @@
     </div>
   </div>
 
+  <!-- Hello 글 수정 모달 -->
+  <div id="editHelloModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="editHelloTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="editHelloTitle">인사 수정</h3>
+        <button id="closeEditHelloBtn" type="button" class="icon-btn" aria-label="닫기">✕</button>
+      </div>
+      <form id="editHelloForm" class="login-form">
+        <input id="editHelloInput" type="text" maxlength="180" placeholder="수정할 인사말" autocomplete="off" required />
+        <button type="submit" class="btn btn-primary full-width">저장</button>
+      </form>
+    </div>
+  </div>
+
   <!-- 게임 설명 모달 -->
   <div id="helpModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
     <div class="modal-card">
@@ -309,12 +323,12 @@
   <!-- Firebase Compat SDK (실시간 DB용) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
-  <script src="keywords.js?v=11"></script>
-  <script src="firebase-config.js?v=11"></script>
-  <script src="firebase-api.js?v=11"></script>
-  <script src="local-api.js?v=11"></script>
-  <script src="puzzles.js?v=11"></script>
-  <script src="games.js?v=11"></script>
-  <script src="app.js?v=11"></script>
+  <script src="keywords.js?v=12"></script>
+  <script src="firebase-config.js?v=12"></script>
+  <script src="firebase-api.js?v=12"></script>
+  <script src="local-api.js?v=12"></script>
+  <script src="puzzles.js?v=12"></script>
+  <script src="games.js?v=12"></script>
+  <script src="app.js?v=12"></script>
 </body>
 </html>

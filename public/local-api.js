@@ -366,6 +366,25 @@
       save();
       return ok({ ok: true, state: buildState(nick) });
     }
+    if (path === "/api/guestbook/edit") {
+      const message = typeof body.message === "string" ? body.message.trim().slice(0, 200) : "";
+      if (!nick || !body.messageId || !message) return fail(400, "수정할 내용을 입력해 주세요.");
+      const t = store.guestbook.find((m) => m.id === body.messageId);
+      if (!t) return fail(404, "인사말을 찾을 수 없습니다.");
+      if (t.nickname !== nick) return fail(403, "본인이 작성한 글만 수정할 수 있습니다.");
+      t.message = message;
+      t.editedAt = Date.now();
+      save();
+      return ok({ ok: true, state: buildState(nick) });
+    }
+    if (path === "/api/guestbook/delete") {
+      const idx = store.guestbook.findIndex((m) => m.id === body.messageId);
+      if (idx < 0) return fail(404, "인사말을 찾을 수 없습니다.");
+      if (store.guestbook[idx].nickname !== nick) return fail(403, "본인이 작성한 글만 삭제할 수 있습니다.");
+      store.guestbook.splice(idx, 1);
+      save();
+      return ok({ ok: true, state: buildState(nick) });
+    }
     if (path === "/api/demo/populate") { populateDemo(nick); return ok({ ok: true, state: buildState(nick) }); }
     if (path === "/api/demo/clear") { clearDemo(); return ok({ ok: true, state: buildState(nick) }); }
     if (path === "/api/topic/next") {

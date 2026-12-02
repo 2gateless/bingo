@@ -513,6 +513,25 @@
       return ok({ ok: true, state: buildState(nick) });
     }
 
+    if (path === "/api/guestbook/edit") {
+      const message = typeof body.message === "string" ? body.message.trim().slice(0, 200) : "";
+      if (!nick || !body.messageId || !message) return fail(400, "수정할 내용을 입력해 주세요.");
+      const target = cache.guestbook && cache.guestbook[body.messageId];
+      if (!target) return fail(404, "인사말을 찾을 수 없습니다.");
+      if (target.nickname !== nick) return fail(403, "본인이 작성한 글만 수정할 수 있습니다.");
+      await rootRef.child("guestbook").child(body.messageId).update({ message, editedAt: Date.now() });
+      return ok({ ok: true, state: buildState(nick) });
+    }
+
+    if (path === "/api/guestbook/delete") {
+      if (!nick || !body.messageId) return fail(400, "잘못된 요청입니다.");
+      const target = cache.guestbook && cache.guestbook[body.messageId];
+      if (!target) return fail(404, "인사말을 찾을 수 없습니다.");
+      if (target.nickname !== nick) return fail(403, "본인이 작성한 글만 삭제할 수 있습니다.");
+      await rootRef.child("guestbook").child(body.messageId).remove();
+      return ok({ ok: true, state: buildState(nick) });
+    }
+
     if (path === "/api/demo/populate") {
       const meta = getMeta();
       const s = meta.keyword.suggestions;
