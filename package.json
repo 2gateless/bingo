@@ -1,0 +1,12 @@
+{
+  "name": "friends-daily-bingo",
+  "version": "1.0.0",
+  "description": "오랜 벗 7인의 매일 자정 추억 키워드 빙고 & 안부 방명록 웹앱",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
