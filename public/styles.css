@@ -165,8 +165,8 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  min-height: 66px;
-  padding: 12px 18px 10px;
+  min-height: 78px;
+  padding: 20px 16px 22px 28px;
 }
 
 .brand-btn {
@@ -183,8 +183,8 @@ body {
 }
 
 .brand-logo {
-  width: 38px;
-  height: 38px;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
   border: 1px solid var(--line);
   background: #ffffff;
@@ -192,9 +192,9 @@ body {
 }
 
 .site-title {
-  font-size: 1.62rem;
+  font-size: 2rem;
   font-weight: 900;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
   white-space: nowrap;
 }
 
@@ -333,9 +333,19 @@ body {
 }
 
 .line-section {
-  padding: 14px 18px;
+  padding: 16px 18px;
   border-bottom: 1px solid var(--line);
   background: transparent;
+}
+
+.line-section-double {
+  border-bottom: 4px double var(--line);
+}
+
+.line-section .section-head-minimal h2 {
+  font-size: 1.22rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
 }
 
 #activeGameWrapper {
@@ -355,27 +365,27 @@ body {
   padding: 12px 14px;
 }
 
-/* [A] 사등분 이어진 네모칸 (선으로만 분할, 아이콘·물음표 없음) */
+/* [A] 사등분 이어진 네모칸 (선으로만 분할, 아이콘·물음표 없음, 하단 겹줄 구분) */
 .game-quad-box {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   background: transparent;
   border-radius: 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 4px double var(--line);
   box-shadow: none;
 }
 
 .game-quad-cell {
   position: relative;
-  min-height: 76px;
-  padding: 16px 10px;
+  min-height: 112px;
+  padding: 20px 10px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   background: transparent;
-  font-size: 1.08rem;
-  font-weight: 700;
+  font-size: 1.24rem;
+  font-weight: 800;
   color: var(--ink);
   letter-spacing: -0.01em;
   transition: background 0.12s ease;
