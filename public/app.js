@@ -533,10 +533,26 @@
   }
 
   setInterval(() => {
+    if (document.hidden) return;
     if (myNickname && loginOverlay.classList.contains("hidden")) {
       apiPost("/api/heartbeat", { nickname: myNickname }).catch(() => {});
     }
   }, 25000);
+
+  // 백그라운드 전환 시 SSE 연결 일시 중지, 화면 복귀 시 재연결 및 하트비트 갱신
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      if (sseSource) {
+        sseSource.close();
+        sseSource = null;
+      }
+    } else if (myNickname && loginOverlay.classList.contains("hidden")) {
+      if (!window.__FIREBASE_ACTIVE__) {
+        connectSSE();
+      }
+      apiPost("/api/heartbeat", { nickname: myNickname }).catch(() => {});
+    }
+  });
 
   function handleNewState(state) {
     appState = state;

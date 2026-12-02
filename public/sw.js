@@ -1,5 +1,5 @@
 // 크롬 PWA 설치용 Service Worker (HTML/JS 캐시 불일치 방지: 항상 최신 네트워크 응답 사용)
-const CACHE_NAME = "game-sarangbang-v14";
+const CACHE_NAME = "game-sarangbang-v15";
 
 self.addEventListener("install", () => {
   self.skipWaiting();

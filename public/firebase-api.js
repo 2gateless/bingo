@@ -134,6 +134,27 @@
     connectedRef.on("value", connectedListener);
   }
 
+  // 백그라운드 전환 시 실시간 DB 연결 일시 중지 (모바일 데이터·배터리 절약)
+  let isBgOffline = false;
+  function goOfflineForBackground() {
+    if (isBgOffline) return;
+    isBgOffline = true;
+    db.goOffline();
+  }
+  function goOnlineForForeground() {
+    if (!isBgOffline) return;
+    isBgOffline = false;
+    db.goOnline();
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) goOfflineForBackground();
+    else goOnlineForForeground();
+  });
+  window.addEventListener("pagehide", goOfflineForBackground);
+  window.addEventListener("pageshow", () => {
+    if (!document.hidden) goOnlineForForeground();
+  });
+
   function getMeta() {
     const KB = window.KeywordBank;
     const kst = KB.getKstDateParts(new Date());
