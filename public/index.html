@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#ffffff" />
+  <meta name="theme-color" content="#faf7f0" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="게임 사랑방" />
-  <title>게임 사랑방</title>
+  <meta name="apple-mobile-web-app-title" content="게임사랑방" />
+  <title>게임사랑방</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
-  <link rel="stylesheet" href="styles.css?v=18" />
+  <link rel="stylesheet" href="styles.css?v=19" />
 </head>
 <body>
   <!-- 닉네임 입장 모달 -->
@@ -32,39 +32,18 @@
     </div>
   </div>
 
-  <!-- 미니멀 상단 헤더 -->
+  <!-- 심플 상단 헤더 (게임사랑방 + 아이콘) -->
   <header class="site-header">
     <div class="container header-inner">
-      <button id="brandHomeBtn" type="button" class="brand-btn" aria-label="게임 사랑방 홈">
-        <img src="icons/icon-192.png" alt="게임 사랑방" class="brand-logo" />
-        <span class="site-title">게임 사랑방</span>
+      <button id="brandHomeBtn" type="button" class="brand-btn" aria-label="게임사랑방 홈">
+        <span class="site-title">게임사랑방</span>
+        <img src="icons/icon-192.png" alt="게임사랑방" class="brand-logo" />
       </button>
 
       <div class="header-actions">
-        <button id="installAppBtn" type="button" class="icon-pill-btn install-btn hidden" title="휴대폰에 앱 설치">
-          📲 <span>설치</span>
-        </button>
-        <button id="soundToggleBtn" type="button" class="icon-btn" title="소리 켜기/끄기" aria-label="소리 전환">
-          🔊
-        </button>
-        <button id="changeNickBtn" type="button" class="icon-pill-btn" title="닉네임 변경">
-          👤 <span id="currentUserLabel"></span>
-        </button>
-        <button id="settingsBtn" type="button" class="icon-btn" title="Firebase 및 설정" aria-label="설정">
-          ⚙️
-        </button>
-      </div>
-    </div>
-
-    <!-- 온라인 접속자 한 줄 표시 (인원이 많을 때 슬림 1줄 + 전체 펼치기/접기) -->
-    <div id="presenceStrip" class="presence-strip">
-      <div class="container presence-inner">
-        <span class="online-count-badge" title="현재 온라인 접속자">
-          <span class="pulse-dot"></span>
-          <strong id="onlineCountText">0</strong>
-        </span>
-        <div id="onlineUsersList" class="presence-badges" aria-live="polite"></div>
-        <button id="presenceToggleBtn" type="button" class="presence-toggle-btn hidden" aria-expanded="false"></button>
+        <button id="installAppBtn" type="button" class="header-minimal-btn hidden" title="휴대폰에 앱 설치">설치</button>
+        <button id="soundToggleBtn" type="button" class="header-minimal-btn" title="소리 켜기/끄기" aria-label="소리 전환">🔊</button>
+        <button id="settingsBtn" type="button" class="header-minimal-btn" title="설정" aria-label="설정">⚙️</button>
       </div>
     </div>
   </header>
@@ -72,47 +51,15 @@
   <!-- 토스트 -->
   <div id="toastBanner" class="toast-banner hidden" role="status" aria-live="polite"></div>
 
-  <!-- 메인 콘텐츠 -->
+  <!-- 메인 콘텐츠 (제목 아래 모두 선으로만 이어지는 심플 레이아웃) -->
   <main class="container main-content">
-    <!-- [A] 게임 선택 화면 (하나의 박스 4등분: 클릭 시 바로 시작) -->
+    <!-- [A] 사등분 이어진 네모칸 (아이콘·물음표 없이 문자만) -->
     <section id="lobbySection" class="lobby-section" aria-label="게임 선택">
       <div class="game-quad-box">
-        <!-- SUDOKU -->
-        <div class="game-choice-card game-quad-cell" data-game="sudoku" role="button" tabindex="0">
-          <button type="button" class="help-q-btn" data-help="sudoku" title="게임 설명" aria-label="SUDOKU 설명">?</button>
-          <div class="quad-identity">
-            <span class="choice-icon" aria-hidden="true">🧩</span>
-            <h2 class="choice-title">SUDOKU</h2>
-          </div>
-        </div>
-
-        <!-- CrossWord -->
-        <div class="game-choice-card game-quad-cell" data-game="crossword" role="button" tabindex="0">
-          <button type="button" class="help-q-btn" data-help="crossword" title="게임 설명" aria-label="CrossWord 설명">?</button>
-          <div class="quad-identity">
-            <span class="choice-icon" aria-hidden="true">✏️</span>
-            <h2 class="choice-title">CrossWord</h2>
-          </div>
-        </div>
-
-        <!-- Tetris -->
-        <div class="game-choice-card game-quad-cell" data-game="tetris" role="button" tabindex="0">
-          <button type="button" class="help-q-btn" data-help="tetris" title="게임 설명" aria-label="Tetris 설명">?</button>
-          <div class="quad-identity">
-            <span class="choice-icon" aria-hidden="true">🧱</span>
-            <h2 class="choice-title">Tetris</h2>
-          </div>
-        </div>
-
-        <!-- Bingo (3명 이상 동시 접속 시 열림) -->
-        <div id="bingoChoiceCard" class="game-choice-card game-quad-cell locked-game-card" data-game="bingo" role="button" tabindex="0">
-          <button type="button" class="help-q-btn" data-help="bingo" title="게임 설명" aria-label="Bingo 설명">?</button>
-          <div class="quad-identity">
-            <span class="choice-icon" aria-hidden="true">🎯</span>
-            <h2 class="choice-title">Bingo</h2>
-            <span id="bingoLockBadge" class="bingo-lock-badge">🔒 0/3</span>
-          </div>
-        </div>
+        <div class="game-quad-cell" data-game="sudoku" role="button" tabindex="0">SUDOKU</div>
+        <div class="game-quad-cell" data-game="crossword" role="button" tabindex="0">CrossWord</div>
+        <div class="game-quad-cell" data-game="tetris" role="button" tabindex="0">Tetris</div>
+        <div id="bingoChoiceCard" class="game-quad-cell" data-game="bingo" role="button" tabindex="0">Bingo</div>
       </div>
     </section>
 
@@ -192,37 +139,43 @@
       </div>
     </section>
 
-    <!-- [C] LeaderBoard (첫 화면: 최고점수 1위만, '전체' 클릭 시 전체 순위) -->
-    <section id="scoreboardSection" class="card minimal-section compact-card" aria-label="LeaderBoard">
+    <!-- [C] 이어진 LeaderBoard 구역 (최고점수자 표시, 우측 '전체') -->
+    <section id="scoreboardSection" class="line-section" aria-label="LeaderBoard">
       <div class="section-head-minimal">
         <h2>LeaderBoard</h2>
-        <div class="head-right-group">
-          <div class="lb-tabs" role="tablist">
-            <button type="button" class="lb-tab active" data-tab="overall" title="종합">🏆</button>
-            <button type="button" class="lb-tab" data-tab="sudoku" title="SUDOKU">🧩</button>
-            <button type="button" class="lb-tab" data-tab="crossword" title="CrossWord">✏️</button>
-            <button type="button" class="lb-tab" data-tab="tetris" title="Tetris">🧱</button>
-            <button type="button" class="lb-tab" data-tab="bingo" title="Bingo">🎯</button>
-          </div>
-          <button id="lbShowAllBtn" type="button" class="view-all-btn">전체</button>
-        </div>
+        <button id="lbShowAllBtn" type="button" class="view-all-btn">전체 ›</button>
       </div>
       <div id="leaderboardContent" class="rank-list"></div>
     </section>
 
-    <!-- [D] Hello (첫 화면: 최근 인사 1건만, 우측 '전체' 클릭 시 전체 인사) -->
-    <section class="card minimal-section compact-card" aria-label="Hello">
+    <!-- [D] 이어진 Hello 구역 (입력란 + 최후 게시글, 우측 '전체') -->
+    <section class="line-section" aria-label="Hello">
       <div class="section-head-minimal">
         <h2>Hello</h2>
-        <button id="helloShowAllBtn" type="button" class="view-all-btn">전체</button>
+        <button id="helloShowAllBtn" type="button" class="view-all-btn">전체 ›</button>
       </div>
 
       <form id="guestbookForm" class="inline-form">
-        <input id="guestbookInput" type="text" maxlength="180" placeholder="짧은 인사 남기기..." autocomplete="off" />
-        <button type="submit" class="btn btn-primary" aria-label="인사 보내기">💌</button>
+        <input id="guestbookInput" type="text" maxlength="180" placeholder="인사말 입력..." autocomplete="off" />
+        <button type="submit" class="btn btn-line-send" aria-label="인사 보내기">등록</button>
       </form>
 
       <div id="guestbookList" class="guestbook-list" aria-live="polite"></div>
+    </section>
+
+    <!-- [E] 하단 입장자 · 등록자 명단 · 동시 로그인 수 바 -->
+    <section id="presenceStrip" class="bottom-user-bar-wrap" aria-label="접속자 정보">
+      <div class="bottom-user-bar">
+        <button id="changeNickBtn" type="button" class="my-nick-btn" title="닉네임 변경">
+          <span id="currentUserLabel"></span>
+        </button>
+        <div id="onlineUsersList" class="presence-badges" aria-live="polite"></div>
+        <button id="presenceToggleBtn" type="button" class="presence-toggle-btn hidden" aria-expanded="false"></button>
+        <span class="online-count-badge" title="동시 로그인 인원">
+          <span class="pulse-dot"></span>
+          <strong id="onlineCountText">0</strong>
+        </span>
+      </div>
     </section>
   </main>
 
@@ -337,12 +290,12 @@
   <!-- Firebase Compat SDK (실시간 DB용) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
-  <script src="keywords.js?v=18"></script>
-  <script src="firebase-config.js?v=18"></script>
-  <script src="firebase-api.js?v=18"></script>
-  <script src="local-api.js?v=18"></script>
-  <script src="puzzles.js?v=18"></script>
-  <script src="games.js?v=18"></script>
-  <script src="app.js?v=18"></script>
+  <script src="keywords.js?v=19"></script>
+  <script src="firebase-config.js?v=19"></script>
+  <script src="firebase-api.js?v=19"></script>
+  <script src="local-api.js?v=19"></script>
+  <script src="puzzles.js?v=19"></script>
+  <script src="games.js?v=19"></script>
+  <script src="app.js?v=19"></script>
 </body>
 </html>

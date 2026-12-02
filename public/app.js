@@ -599,29 +599,28 @@
 
   function renderPresenceAndBingoGate(state) {
     const { onlineCount, bingoMinOnline, bingoUnlocked, members } = state.presence;
-    onlineCountText.textContent = onlineCount;
+    onlineCountText.textContent = `${onlineCount}명`;
     const list = members || [];
+    const others = list.filter((m) => m.nickname !== myNickname);
 
-    onlineUsersList.innerHTML = list
+    onlineUsersList.innerHTML = others
       .map((m) => {
-        const isMe = m.nickname === myNickname;
-        if (m.online) return `<span class="user-pill ${isMe ? "is-me" : ""}">${escapeHtml(m.nickname)}</span>`;
+        if (m.online) return `<span class="user-pill">${escapeHtml(m.nickname)}</span>`;
         return `<span class="user-pill offline">${escapeHtml(m.nickname)}</span>`;
       })
       .join("");
 
     if (presenceToggleBtn) {
-      const showToggle = list.length >= 4;
+      const showToggle = others.length >= 4;
       presenceToggleBtn.classList.toggle("hidden", !showToggle);
       if (!showToggle && isPresenceExpanded) {
         isPresenceExpanded = false;
         presenceStrip?.classList.remove("expanded");
       }
       presenceToggleBtn.setAttribute("aria-expanded", String(isPresenceExpanded));
-      presenceToggleBtn.textContent = isPresenceExpanded ? "접기 ▴" : `전체 ${list.length} ▾`;
+      presenceToggleBtn.textContent = isPresenceExpanded ? "▴" : `+${others.length} ▾`;
     }
 
-    bingoChoiceCard.classList.toggle("locked-game-card", !bingoUnlocked);
     if (bingoLockBadge) {
       bingoLockBadge.classList.toggle("hidden", bingoUnlocked);
       bingoLockBadge.textContent = `🔒 ${onlineCount}/${bingoMinOnline}`;
@@ -857,14 +856,13 @@
       const rows = limit ? allRows.slice(0, limit) : allRows;
       return rows
         .map((r) => {
-          const medal = r.rank === 1 ? "👑" : r.rank === 2 ? "🥈" : r.rank === 3 ? "🥉" : r.rank;
           return `
             <div class="rank-item ${r.rank === 1 ? "rank-1" : ""} ${r.nickname === myNickname ? "is-me-row" : ""}">
               <div class="rank-left">
-                <span class="rank-medal">${medal}</span>
+                <span class="rank-medal">${r.rank}</span>
                 <div>
                   <div class="rank-name">${escapeHtml(r.nickname)}</div>
-                  <div class="rank-sub">🧩${r.sudokuBest} · ✏️${r.crosswordBest} · 🧱${r.tetrisBest} · 🎯${r.bingoBest}</div>
+                  <div class="rank-sub">S ${r.sudokuBest} · C ${r.crosswordBest} · T ${r.tetrisBest} · B ${r.bingoBest}</div>
                 </div>
               </div>
               <span class="rank-score-num">${r.combinedScore.toLocaleString()}</span>
