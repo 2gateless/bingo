@@ -303,6 +303,54 @@
       markUser(nick); save();
       return ok({ ok: true, nickname: nick, state: buildState(nick) });
     }
+    if (path === "/api/rename") {
+      const oldNick = cleanNick(body.oldNickname || body.nickname || "");
+      const newNick = cleanNick(body.newNickname || "");
+      if (!oldNick) return fail(400, "먼저 닉네임을 입력해 주세요.");
+      if (!newNick) return fail(400, "새 닉네임을 입력해 주세요.");
+      if (oldNick === newNick) return fail(400, "기존 닉네임과 동일합니다.");
+      const hasDup = Boolean(store.users[newNick]) || GAME_TYPES.some((g) => Boolean(store.gameScores[g] && store.gameScores[g][newNick]));
+      if (hasDup) return fail(409, "이미 사용 중인 닉네임입니다. 다른 닉네임을 입력해 주세요.");
+
+      const now = Date.now();
+      const prevUser = store.users[oldNick] || { joinedAt: now, isDemo: false };
+      delete store.users[oldNick];
+      store.users[newNick] = { ...prevUser, nickname: newNick, lastSeenAt: now, isDemo: false };
+
+      GAME_TYPES.forEach((g) => {
+        if (store.gameScores[g] && store.gameScores[g][oldNick]) {
+          store.gameScores[g][newNick] = store.gameScores[g][oldNick];
+          delete store.gameScores[g][oldNick];
+        }
+      });
+
+      (store.scoreHistory || []).forEach((h) => {
+        if (h && h.nickname === oldNick) h.nickname = newNick;
+      });
+
+      Object.values(store.days || {}).forEach((d) => {
+        if (d.boards && d.boards[oldNick]) {
+          d.boards[newNick] = d.boards[oldNick];
+          delete d.boards[oldNick];
+        }
+        (d.calledWords || []).forEach((c) => {
+          if (c && c.by === oldNick) c.by = newNick;
+        });
+      });
+
+      (store.guestbook || []).forEach((m) => {
+        if (!m) return;
+        if (m.nickname === oldNick) m.nickname = newNick;
+        if (Array.isArray(m.likes)) {
+          const replaced = m.likes.map((x) => (x === oldNick ? newNick : x));
+          m.likes = [...new Set(replaced)];
+        }
+      });
+
+      currentNick = newNick;
+      save();
+      return ok({ ok: true, nickname: newNick, state: buildState(newNick) });
+    }
     if (path === "/api/heartbeat") { markUser(nick); return ok({ ok: true, presence: presence() }); }
     if (path === "/api/score") {
       if (!nick) return fail(400, "먼저 닉네임을 입력해 주세요.");

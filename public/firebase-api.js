@@ -70,6 +70,7 @@
   };
   let currentNick = "";
   let presenceBoundFor = "";
+  let connectedListener = null;
   let initialLoaded = false;
 
   const readyPromise = new Promise((resolve) => {
@@ -111,16 +112,26 @@
 
   function bindPresence(nick) {
     if (!nick || presenceBoundFor === nick) return;
+    const connectedRef = db.ref(".info/connected");
+    if (connectedListener) {
+      connectedRef.off("value", connectedListener);
+      connectedListener = null;
+    }
+    if (presenceBoundFor) {
+      const prevRef = rootRef.child("presence").child(encodeKey(presenceBoundFor));
+      prevRef.onDisconnect().cancel().catch(() => {});
+      prevRef.remove().catch(() => {});
+    }
     presenceBoundFor = nick;
     const key = encodeKey(nick);
     const pRef = rootRef.child("presence").child(key);
-    const connectedRef = db.ref(".info/connected");
-    connectedRef.on("value", (snap) => {
+    connectedListener = (snap) => {
       if (snap.val() === true) {
         pRef.onDisconnect().remove();
         pRef.set({ nickname: nick, at: Date.now() });
       }
-    });
+    };
+    connectedRef.on("value", connectedListener);
   }
 
   function getMeta() {
@@ -400,6 +411,84 @@
         isDemo: false
       });
       return ok({ ok: true, nickname: nick, state: buildState(nick) });
+    }
+
+    if (path === "/api/rename") {
+      const oldNick = cleanNick(body.oldNickname || body.nickname || "");
+      const newNick = cleanNick(body.newNickname || "");
+      if (!oldNick) return fail(400, "먼저 입장해 주세요.");
+      if (!newNick) return fail(400, "새 닉네임을 입력해 주세요.");
+      if (oldNick === newNick) return fail(400, "기존 닉네임과 동일합니다.");
+
+      const oldKey = encodeKey(oldNick);
+      const newKey = encodeKey(newNick);
+      const hasDupUser = Boolean(cache.users && cache.users[newKey]);
+      const hasDupScore = GAME_TYPES.some((g) => Boolean(cache.gameScores[g] && cache.gameScores[g][newKey]));
+      if (hasDupUser || hasDupScore) {
+        return fail(409, "이미 사용 중인 닉네임입니다. 다른 닉네임을 입력해 주세요.");
+      }
+
+      const now = Date.now();
+      const updates = {};
+
+      // 1) 사용자 정보 이동
+      const prevUser = (cache.users && cache.users[oldKey]) || {};
+      updates[`users/${newKey}`] = {
+        ...prevUser,
+        nickname: newNick,
+        joinedAt: prevUser.joinedAt || now,
+        lastSeenAt: now,
+        isDemo: false
+      };
+      updates[`users/${oldKey}`] = null;
+      updates[`presence/${oldKey}`] = null;
+
+      // 2) 리더보드(게임별 점수) 이동
+      GAME_TYPES.forEach((g) => {
+        const entry = cache.gameScores[g] && cache.gameScores[g][oldKey];
+        if (entry) {
+          updates[`gameScores/${g}/${newKey}`] = { ...entry, nickname: newNick };
+          updates[`gameScores/${g}/${oldKey}`] = null;
+        }
+      });
+
+      // 3) 최근 점수 기록 닉네임 변경
+      Object.entries(cache.scoreHistory || {}).forEach(([k, item]) => {
+        if (item && item.nickname === oldNick) {
+          updates[`scoreHistory/${k}/nickname`] = newNick;
+        }
+      });
+
+      // 4) 빙고 보드 및 외친 단어 닉네임 변경
+      Object.entries(cache.days || {}).forEach(([dayKey, dayVal]) => {
+        if (!dayVal) return;
+        if (dayVal.boards && dayVal.boards[oldKey]) {
+          updates[`days/${dayKey}/boards/${newKey}`] = { ...dayVal.boards[oldKey], nickname: newNick };
+          updates[`days/${dayKey}/boards/${oldKey}`] = null;
+        }
+        Object.entries(dayVal.calledWords || {}).forEach(([cwKey, cw]) => {
+          if (cw && cw.by === oldNick) {
+            updates[`days/${dayKey}/calledWords/${cwKey}/by`] = newNick;
+          }
+        });
+      });
+
+      // 5) 인사말(Hello) 작성자 및 좋아요 닉네임 변경
+      Object.entries(cache.guestbook || {}).forEach(([k, m]) => {
+        if (!m) return;
+        if (m.nickname === oldNick) {
+          updates[`guestbook/${k}/nickname`] = newNick;
+        }
+        if (m.likes && m.likes[oldKey]) {
+          updates[`guestbook/${k}/likes/${newKey}`] = true;
+          updates[`guestbook/${k}/likes/${oldKey}`] = null;
+        }
+      });
+
+      await rootRef.update(updates);
+      currentNick = newNick;
+      bindPresence(newNick);
+      return ok({ ok: true, nickname: newNick, state: buildState(newNick) });
     }
 
     if (path === "/api/heartbeat") {

@@ -208,9 +208,9 @@
 
   const settingsModal = document.getElementById("settingsModal");
   const closeSettingsBtn = document.getElementById("closeSettingsBtn");
+  const renameNicknameForm = document.getElementById("renameNicknameForm");
+  const renameNicknameInput = document.getElementById("renameNicknameInput");
   const backendModeBadge = document.getElementById("backendModeBadge");
-  const firebaseUrlForm = document.getElementById("firebaseUrlForm");
-  const firebaseUrlInput = document.getElementById("firebaseUrlInput");
   const copyLinkBtn = document.getElementById("copyLinkBtn");
   const demoPopulateBtn = document.getElementById("demoPopulateBtn");
   const demoClearBtn = document.getElementById("demoClearBtn");
@@ -359,11 +359,13 @@
   helpModalOkBtn.addEventListener("click", closeHelp);
   helpModal.addEventListener("click", (e) => { if (e.target === helpModal) closeHelp(); });
 
-  // 설정 모달 (Firebase 연결 + 체험 도구)
+  // 설정 모달 (닉네임 수정 + Firebase 상태 + 체험 도구)
   settingsBtn.addEventListener("click", () => {
+    if (renameNicknameInput) {
+      renameNicknameInput.value = myNickname;
+    }
     const fb = window.SarangbangBackend;
     if (fb) {
-      firebaseUrlInput.value = fb.getSavedFirebaseUrl();
       backendModeBadge.textContent = fb.mode === "firebase" ? "🟢 Firebase 연결됨" : "체험 모드";
     }
     openModalWithHistory(settingsModal);
@@ -372,10 +374,33 @@
   closeSettingsBtn.addEventListener("click", closeSettings);
   settingsModal.addEventListener("click", (e) => { if (e.target === settingsModal) closeSettings(); });
 
-  firebaseUrlForm.addEventListener("submit", (e) => {
+  renameNicknameForm?.addEventListener("submit", async (e) => {
     e.preventDefault();
-    if (window.SarangbangBackend) {
-      window.SarangbangBackend.saveFirebaseUrl(firebaseUrlInput.value);
+    const newNick = renameNicknameInput.value.trim();
+    if (!myNickname) {
+      showToast("먼저 입장해 주세요.");
+      return;
+    }
+    if (!newNick) {
+      showToast("새 닉네임을 입력해 주세요.");
+      return;
+    }
+    if (newNick === myNickname) {
+      showToast("기존 닉네임과 동일합니다.");
+      return;
+    }
+    try {
+      const res = await apiPost("/api/rename", { oldNickname: myNickname, newNickname: newNick });
+      myNickname = res.nickname;
+      localStorage.setItem(STORAGE_NICK_KEY, myNickname);
+      currentUserLabel.textContent = myNickname;
+      nicknameInput.value = myNickname;
+      handleNewState(res.state);
+      connectSSE();
+      closeSettings();
+      showToast(`닉네임이 '${myNickname}'(으)로 변경되었습니다.`);
+    } catch (err) {
+      showToast(err.message);
     }
   });
 

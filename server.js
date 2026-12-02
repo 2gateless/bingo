@@ -881,6 +881,70 @@ const server = http.createServer(async (req, res) => {
       });
     }
 
+    // 3-1. 닉네임 수정 (리더보드·인사말·빙고 기록 일괄 변경)
+    if (req.method === "POST" && pathname === "/api/rename") {
+      const body = await readJsonBody(req);
+      const oldNick = cleanNickname(body.oldNickname || body.nickname);
+      const newNick = cleanNickname(body.newNickname);
+      if (!oldNick) return sendJson(res, 400, { error: "먼저 닉네임을 입력해 주세요." });
+      if (!newNick) return sendJson(res, 400, { error: "새 닉네임을 입력해 주세요." });
+      if (oldNick === newNick) return sendJson(res, 400, { error: "기존 닉네임과 동일합니다." });
+
+      const hasDup = Boolean(store.users[newNick]) || GAME_TYPES.some((g) => Boolean(store.gameScores[g] && store.gameScores[g][newNick]));
+      if (hasDup) {
+        return sendJson(res, 409, { error: "이미 사용 중인 닉네임입니다. 다른 닉네임을 입력해 주세요." });
+      }
+
+      const now = Date.now();
+      const prevUser = store.users[oldNick] || { joinedAt: now, isDemo: false };
+      delete store.users[oldNick];
+      store.users[newNick] = { ...prevUser, nickname: newNick, lastSeenAt: now, isDemo: false };
+
+      GAME_TYPES.forEach((g) => {
+        if (store.gameScores[g] && store.gameScores[g][oldNick]) {
+          store.gameScores[g][newNick] = store.gameScores[g][oldNick];
+          delete store.gameScores[g][oldNick];
+        }
+      });
+
+      (store.scoreHistory || []).forEach((h) => {
+        if (h && h.nickname === oldNick) h.nickname = newNick;
+      });
+
+      Object.values(store.days || {}).forEach((d) => {
+        if (d.boards && d.boards[oldNick]) {
+          d.boards[newNick] = d.boards[oldNick];
+          delete d.boards[oldNick];
+        }
+        (d.calledWords || []).forEach((c) => {
+          if (c && c.by === oldNick) c.by = newNick;
+        });
+      });
+
+      (store.guestbook || []).forEach((m) => {
+        if (!m) return;
+        if (m.nickname === oldNick) m.nickname = newNick;
+        if (Array.isArray(m.likes)) {
+          const replaced = m.likes.map((x) => (x === oldNick ? newNick : x));
+          m.likes = [...new Set(replaced)];
+        }
+      });
+
+      heartbeats.delete(oldNick);
+      heartbeats.set(newNick, now);
+      sseClients.forEach((client) => {
+        if (client.nickname === oldNick) client.nickname = newNick;
+      });
+
+      saveStore();
+      broadcastUpdate("rename");
+      return sendJson(res, 200, {
+        ok: true,
+        nickname: newNick,
+        state: buildStatePayload(newNick)
+      });
+    }
+
     if (req.method === "POST" && pathname === "/api/heartbeat") {
       const body = await readJsonBody(req);
       const nickname = cleanNickname(body.nickname);
