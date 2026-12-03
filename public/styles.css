@@ -1541,7 +1541,7 @@ body {
 .game-tile-img {
   display: block;
   width: 100%;
-  aspect-ratio: 482 / 252;
+  aspect-ratio: 482 / 168;
   object-fit: cover;
 }
 
