@@ -165,14 +165,14 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  min-height: 78px;
-  padding: 20px 16px 22px 28px;
+  min-height: 82px;
+  padding: 14px 16px 16px 20px;
 }
 
 .brand-btn {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   background: none;
   border: none;
   padding: 0;
@@ -186,9 +186,61 @@ body {
   width: 42px;
   height: 42px;
   border-radius: 50%;
-  border: 1px solid var(--line);
+  border: 1.5px solid var(--line);
   background: #ffffff;
   object-fit: cover;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.site-title-sticker {
+  display: inline-flex;
+  align-items: center;
+  line-height: 0;
+}
+
+.title-logo-svg {
+  height: 52px;
+  width: auto;
+  display: block;
+  overflow: visible;
+}
+
+.title-svg-text {
+  font-family: "Jua", "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", sans-serif;
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: -1px;
+  paint-order: stroke fill;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.title-layer-lip {
+  fill: #cbd5e1;
+  stroke: #cbd5e1;
+  stroke-width: 17px;
+}
+
+.title-layer-white {
+  fill: #ffffff;
+  stroke: #ffffff;
+  stroke-width: 16px;
+}
+
+.title-layer-outline {
+  fill: #c2410c;
+  stroke: #b93800;
+  stroke-width: 6.5px;
+}
+
+.title-layer-fill {
+  fill: url(#titleFillGrad);
+  stroke: none;
+}
+
+.title-layer-gloss {
+  fill: url(#titleGlossGrad);
+  stroke: none;
 }
 
 .site-title {

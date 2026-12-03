@@ -10,7 +10,10 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
-  <link rel="stylesheet" href="styles.css?v=22" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=23" />
 </head>
 <body>
   <!-- 닉네임 입장 모달 -->
@@ -32,11 +35,37 @@
     </div>
   </div>
 
-  <!-- 심플 상단 헤더 (게임사랑방 + 아이콘) -->
+  <!-- 심플 상단 헤더 (입체 스티커 게임사랑방 타이틀 + 아이콘) -->
   <header class="site-header">
     <div class="container header-inner">
       <button id="brandHomeBtn" type="button" class="brand-btn" aria-label="게임 사랑방 홈">
-        <span class="site-title">게임 사랑방</span>
+        <span class="site-title-sticker" aria-label="게임 사랑방">
+          <svg class="title-logo-svg" viewBox="0 0 256 68" role="img" aria-label="게임 사랑방">
+            <defs>
+              <linearGradient id="titleFillGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#fff475" />
+                <stop offset="38%" stop-color="#ffc51e" />
+                <stop offset="76%" stop-color="#ff7a00" />
+                <stop offset="100%" stop-color="#ea4c00" />
+              </linearGradient>
+              <linearGradient id="titleGlossGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.72" />
+                <stop offset="48%" stop-color="#ffffff" stop-opacity="0.08" />
+                <stop offset="50%" stop-color="#ffffff" stop-opacity="0" />
+              </linearGradient>
+              <filter id="titleDropShadow" x="-10%" y="-10%" width="125%" height="135%">
+                <feDropShadow dx="0" dy="3.2" stdDeviation="2.2" flood-color="#1e293b" flood-opacity="0.32" />
+              </filter>
+            </defs>
+            <g filter="url(#titleDropShadow)">
+              <text x="128" y="49" text-anchor="middle" class="title-svg-text title-layer-lip">게임 사랑방</text>
+              <text x="128" y="46" text-anchor="middle" class="title-svg-text title-layer-white">게임 사랑방</text>
+              <text x="128" y="46" text-anchor="middle" class="title-svg-text title-layer-outline">게임 사랑방</text>
+              <text x="128" y="46" text-anchor="middle" class="title-svg-text title-layer-fill">게임 사랑방</text>
+              <text x="128" y="46" text-anchor="middle" class="title-svg-text title-layer-gloss">게임 사랑방</text>
+            </g>
+          </svg>
+        </span>
         <img src="icons/icon-192.png" alt="게임 사랑방" class="brand-logo" />
       </button>
 
