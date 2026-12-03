@@ -1521,13 +1521,33 @@ body {
 
 .game-quad-cell {
   position: relative;
-  padding: 0 !important;
-  min-height: 0 !important;
+  padding: 16px 12px !important;
+  min-height: 112px !important;
+  aspect-ratio: 482 / 214;
   border: none !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background: #181c24 !important;
   overflow: hidden;
   cursor: pointer;
   transition: transform 0.12s ease, filter 0.15s ease;
+}
+
+.game-quad-cell[data-game="sudoku"] {
+  background: radial-gradient(circle at 50% 50%, #272b5a 0%, #1d2044 100%) !important;
+}
+
+.game-quad-cell[data-game="crossword"] {
+  background: radial-gradient(circle at 50% 50%, #37291c 0%, #271d14 100%) !important;
+}
+
+.game-quad-cell[data-game="tetris"] {
+  background: radial-gradient(circle at 50% 50%, #21262e 0%, #171b22 100%) !important;
+}
+
+.game-quad-cell[data-game="bingo"] {
+  background: radial-gradient(circle at 50% 50%, #242930 0%, #191d23 100%) !important;
 }
 
 .game-quad-cell:hover:not(.locked-game-card) {
@@ -1541,8 +1561,8 @@ body {
 .game-tile-img {
   display: block;
   width: 100%;
-  aspect-ratio: 482 / 168;
-  object-fit: cover;
+  height: 100%;
+  object-fit: contain;
 }
 
 .game-quad-cell.locked-game-card .game-tile-img {
